@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#0f1115">
 <title>反翻墙通稿 · 语料生成器与检测器</title>
 <meta name="description" content="基于 17 篇同源文本逆向的模板语料生成器与检测器，含评测集与阈值校准。">
 <style>
@@ -109,6 +111,33 @@
   .progress .fill{display:block}
   /* 兜底：任何带内联宽度的 span 都按块级处理 */
   span[style*="width:"]{display:block}
+
+  .lawcard{border:1px solid var(--markb);background:var(--mark);border-radius:10px;padding:12px 14px;margin:10px 0;font-size:12.5px}
+  .lawcard h4{margin:0 0 8px;font-size:13px;color:var(--warn)}
+  .lawcard .r2{display:grid;grid-template-columns:62px 1fr;gap:5px 10px;line-height:1.7}
+  .lawcard .k{color:var(--muted)}
+  .lawcard .bad{color:var(--danger)}
+  .lawcard .good{color:var(--ok)}
+  .lawcard .basis{color:var(--muted);border-top:1px dashed var(--markb);margin-top:8px;padding-top:6px;font-size:12px}
+  .corpusbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:6px 0 12px}
+  .timeline{position:relative;height:130px;border-bottom:1px solid var(--line);margin:26px 0 8px}
+  .timeline .dot{position:absolute;bottom:0;width:10px;height:10px;border-radius:50%;transform:translate(-50%,50%);cursor:pointer;border:1px solid var(--panel);transition:transform .12s}
+  .timeline .dot:hover{transform:translate(-50%,50%) scale(1.7)}
+  .timeline .lbl{position:absolute;bottom:14px;font-size:10px;color:var(--muted);transform:translateX(-50%);white-space:nowrap}
+  .cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .cmp textarea{height:220px}
+  .cmpout{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  .cmpbox{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--panel)}
+  .cmpbox b{font-size:20px}
+  .shared{font-size:12.5px;line-height:2;color:var(--muted)}
+  .shared code{background:var(--panel2);padding:1px 6px;border-radius:4px;color:var(--fg);border:1px solid var(--line)}
+  .hist{max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+  .hist .hi{padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer;font-size:12px;display:flex;gap:10px;align-items:center}
+  .hist .hi:hover{background:var(--panel2)}
+  .hist .hi .sc{font-weight:700;min-width:26px;text-align:right}
+  .pr{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:14px}
+  .pr svg{display:block;width:100%;height:230px}
+  @media(max-width:900px){.cmp,.cmpout{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -117,6 +146,7 @@
   <span class="tag">合成样本 · 检测研究</span>
   <span class="sp"></span>
   <span class="note"><span class="kbd">G</span> 生成 · <span class="kbd">D</span> 检测</span>
+  <button class="icon-btn" id="langBtn" title="English">EN</button>
   <button class="icon-btn" id="themeBtn" title="切换主题">◐</button>
 </header>
 
@@ -197,6 +227,8 @@
     <div class="tabs">
       <div class="tab on" data-pane="preview">预览</div>
       <div class="tab" data-pane="detect">检测器</div>
+      <div class="tab" data-pane="compare">对比</div>
+      <div class="tab" data-pane="corpus">语料库</div>
       <div class="tab" data-pane="eval">评测</div>
       <div class="tab" data-pane="batch">批量</div>
       <div class="tab" data-pane="export">导出</div>
@@ -221,16 +253,44 @@
           <button id="detectClear">清空</button>
         </div>
         <div id="detectOut"></div>
+        <div class="note" style="margin:22px 0 8px">最近检测（点击可回看）</div>
+        <div class="hist" id="hist"></div>
+      </div>
+
+      <div class="pane" id="pane-compare">
+        <div class="note" style="margin-bottom:10px">左右各粘一篇，比较分数、派系与共有短语。适合"原文 vs 改写"的对照。</div>
+        <div class="cmp">
+          <div><label>文本 A</label><textarea id="cmpA" placeholder="原文…"></textarea><div class="statline" id="cmpStatA"></div></div>
+          <div><label>文本 B</label><textarea id="cmpB" placeholder="改写…"></textarea><div class="statline" id="cmpStatB"></div></div>
+        </div>
+        <div class="btns" style="margin:12px 0">
+          <button class="primary" id="cmpBtn">比较</button>
+          <button id="cmpSwap">交换</button>
+        </div>
+        <div id="cmpOut"></div>
+      </div>
+
+      <div class="pane" id="pane-corpus">
+        <div class="note">22 篇同源文本的结构化索引（只存元数据与代表句，不存全文）。点圆点或表格行看详情。</div>
+        <div class="timeline" id="timeline"></div>
+        <div class="corpusbar">
+          <select id="cfFilter" style="width:auto"><option value="">全部派系</option><option>纪律派</option><option>案例派</option><option>条文派</option><option>服务派</option></select>
+          <input type="text" id="cfSearch" placeholder="搜索机构 / 标题 / 缺陷…" style="width:260px">
+        </div>
+        <div id="corpusTable"></div>
       </div>
 
       <div class="pane" id="pane-eval">
         <div class="note" style="margin-bottom:12px">
           内置评测集：<b>12 条正例</b>（取自 17 篇语料的原句）＋ <b>18 条负例</b>（论文摘要、通知、新闻、技术文档等）。点击运行，扫描阈值并给出 P / R / F1。
         </div>
-        <div class="btns" style="margin-bottom:14px">
+        <div class="btns" style="margin-bottom:10px">
           <button class="primary" id="evalBtn">运行评测</button>
+          <input type="file" id="evalFile" accept=".jsonl,.csv,.txt" style="width:auto;padding:6px">
         </div>
+        <div class="note" id="evalSrc" style="margin-bottom:10px">当前：内置评测集</div>
         <div id="evalOut" class="note">尚未运行。</div>
+        <div class="pr" id="prBox"></div>
       </div>
 
       <div class="pane" id="pane-batch">
@@ -547,7 +607,7 @@ function renderFaction(text,a){
   return html;
 }
 
-function renderDetect(text){
+function renderDetect(text,record){
   if(!text.trim()){ $("detectOut").innerHTML='<div class="note">没有内容。</div>'; return; }
   lastText=text;
   var a=analyze(text);
@@ -590,8 +650,10 @@ function renderDetect(text){
       (it.hit?esc(it.hits.map(function(h){return h.text;}).join(" / ")).slice(0,160):"")+'</td></tr>';
   });
   html+='</tbody></table>';
+  html+=renderLawCards(text);
   $("detectOut").innerHTML=html;
   animateDial($("detectOut").querySelector(".dial"),a.score,color);
+  if(record){ pushHist(text,a,faction(text,a)); }
 }
 
 /* ---------- 评测集 ---------- */
@@ -644,20 +706,47 @@ function evalAt(th){
 }
 
 function runEval(){
+  var set=curSet();
   var rows=[];
-  for(var th=20;th<=85;th+=5) rows.push(evalAt(th));
-  var best=rows.slice().sort(function(a,b){ if(Math.abs(b.F1-a.F1)>1e-9) return b.F1-a.F1; return b.th-a.th; })[0];
-  var cur=evalAt(35);
-  var html='<div class="note" style="margin-bottom:12px">样本：正例 '+EVAL_SET.filter(function(x){return x.y===1;}).length+' · 负例 '+EVAL_SET.filter(function(x){return x.y===0;}).length+
+  for(var th=0;th<=100;th+=2){
+    var tp=0,fp=0,fn=0,tn=0;
+    set.forEach(function(x){ var s=analyze(x.t).score; var p=s>=th;
+      if(p&&x.y===1)tp++; else if(p&&x.y===0)fp++; else if(!p&&x.y===1)fn++; else tn++; });
+    var P=(tp+fp)?tp/(tp+fp):1, R=(tp+fn)?tp/(tp+fn):0;
+    rows.push({th:th,tp:tp,fp:fp,fn:fn,tn:tn,P:P,R:R,F1:(P+R)?2*P*R/(P+R):0});
+  }
+  var best=rows.slice().sort(function(x,y){ if(Math.abs(y.F1-x.F1)>1e-9) return y.F1-x.F1; return y.th-x.th; })[0];
+  var show=rows.filter(function(r){return r.th%10===0;});
+  var pos=set.filter(function(x){return x.y===1;}).length;
+  var neg=set.length-pos;
+  var html='<div class="note" style="margin-bottom:12px">样本：正例 '+pos+' · 负例 '+neg+
     ' · 最优阈值 <b>'+best.th+'</b>（F1 '+best.F1.toFixed(2)+'，P '+best.P.toFixed(2)+'，R '+best.R.toFixed(2)+'）</div>';
   html+='<table><thead><tr><th>阈值</th><th>TP</th><th>FP</th><th>FN</th><th>TN</th><th>P</th><th>R</th><th>F1</th></tr></thead><tbody>';
-  rows.forEach(function(r){
+  show.forEach(function(r){
     html+='<tr class="'+(r.th===best.th?"best":"")+'"><td>'+r.th+'</td><td>'+r.tp+'</td><td>'+r.fp+'</td><td>'+r.fn+'</td><td>'+r.tn+'</td><td>'+r.P.toFixed(2)+'</td><td>'+r.R.toFixed(2)+'</td><td>'+r.F1.toFixed(2)+'</td></tr>';
   });
   html+='</tbody></table>';
-  html+='<div class="note" style="margin-top:12px">当前默认阈值 55 的表现：P '+cur.P.toFixed(2)+' · R '+cur.R.toFixed(2)+' · F1 '+cur.F1.toFixed(2)+'。样本量小，指标仅供参照。</div>';
-  html+='<div class="note" style="margin-top:8px"><b>重要限制</b>：本评测是同源（in-sample）的——特征正是从这 17 篇语料里归纳出来的，所以指标必然偏高，不能当作泛化能力。真实准确率需要用<b>未见过的</b>新语料测试。正例为语料原句拼接，负例为人工撰写的中性/合规文本。</div>';
+  html+='<div class="note" style="margin-top:12px"><b>重要限制</b>：默认评测集是同源（in-sample）的，特征正是从这批语料归纳出来的，指标必然偏高。真实准确率需要用未见过的语料测试——可导入自己的标注集。</div>';
   $("evalOut").innerHTML=html;
+  drawPR(rows);
+}
+
+function parseSet(txt){
+  var out=[];
+  txt.split(/\r?\n/).forEach(function(line){
+    line=line.trim(); if(!line) return;
+    if(line.charAt(0)==="{"){
+      try{ var o=JSON.parse(line); var t=o.text!==undefined?o.text:o.t; var y=o.label!==undefined?o.label:o.y;
+        if(t!==undefined&&y!==undefined) out.push({t:String(t),y:Number(y)}); }catch(e){}
+      return;
+    }
+    var i=line.indexOf(",");
+    if(i<0) return;
+    var f1=line.slice(0,i).trim(), f2=line.slice(i+1).trim();
+    if((f1==="0"||f1==="1")&&f2){ out.push({t:f2.replace(/^"|"$/g,""),y:Number(f1)}); }
+    else if(f2==="0"||f2==="1"){ out.push({t:f1.replace(/^"|"$/g,""),y:Number(f2)}); }
+  });
+  return out;
 }
 
 /* ---------- 状态 ---------- */
@@ -746,8 +835,8 @@ document.querySelectorAll(".tab").forEach(function(t){
     t.classList.add("on"); $("pane-"+t.dataset.pane).classList.add("on");
   };
 });
-$("detectBtn").onclick=function(){ renderDetect($("detectInput").value); };
-$("detectCur").onclick=function(){ if(state.cur) renderDetect(state.cur.title+"\n\n"+state.cur.body); };
+$("detectBtn").onclick=function(){ renderDetect($("detectInput").value,true); };
+$("detectCur").onclick=function(){ if(state.cur) renderDetect(state.cur.title+"\n\n"+state.cur.body,true); };
 $("detectClear").onclick=function(){ $("detectInput").value=""; $("detectOut").innerHTML=""; };
 $("evalBtn").onclick=runEval;
 
@@ -833,13 +922,51 @@ $("copyReport").onclick=function(){
   });
 };
 
+
+/* 对比 */
+$("cmpBtn").onclick=runCompare;
+$("cmpSwap").onclick=function(){ var t=$("cmpA").value; $("cmpA").value=$("cmpB").value; $("cmpB").value=t; };
+
+/* 语料库筛选 */
+$("cfFilter").onchange=renderCorpusTable;
+$("cfSearch").addEventListener("input",renderCorpusTable);
+
+/* 评测集导入 */
+$("evalFile").onchange=function(){
+  var f=this.files&&this.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(){
+    var set=parseSet(String(r.result));
+    if(!set.length){ alert("没解析出样本。支持 JSONL({\"text\":...,\"label\":0/1}) 或 CSV(label,text)"); return; }
+    CURSET=set;
+    var pos=set.filter(function(x){return x.y===1;}).length;
+    $("evalSrc").textContent="当前：自定义集 "+set.length+" 条（正 "+pos+" / 负 "+(set.length-pos)+"）";
+    runEval();
+  };
+  r.readAsText(f,"utf-8");
+};
+
+/* 语言切换（界面骨架） */
+var EN={"预览":"Preview","检测器":"Detector","对比":"Compare","语料库":"Corpus","评测":"Eval","批量":"Batch","导出":"Export","说明":"About",
+ "生成":"Generate","换种子":"Reseed","检测":"Detect","检测当前样本":"Detect current","复制报告":"Copy report","清空":"Clear",
+ "比较":"Compare","交换":"Swap","运行评测":"Run eval","复制当前":"Copy"};
+var langEn=false;
+function applyLang(en){
+  Array.prototype.forEach.call(document.querySelectorAll(".tab, .pane button, .left button"),function(el){
+    if(!el.dataset.zh) el.dataset.zh=el.textContent.trim();
+    var z=el.dataset.zh;
+    el.textContent = en ? (EN[z]||z) : z;
+  });
+}
+$("langBtn").onclick=function(){ langEn=!langEn; applyLang(langEn); this.textContent=langEn?"中":"EN"; };
+
 /* 快捷键 */
 document.addEventListener("keydown",function(e){
   var tag=(e.target.tagName||"").toLowerCase();
   if(tag==="input"||tag==="textarea"||tag==="select") return;
   if(e.key==="g"||e.key==="G"){ e.preventDefault(); $("genBtn").click(); }
   if(e.key==="d"||e.key==="D"){ e.preventDefault(); $("detectBtn").click(); }
-  if(e.key>="1"&&e.key<="6"){
+  if(e.key>="1"&&e.key<="8"){
     var tabs=document.querySelectorAll(".tab");
     var idx=parseInt(e.key,10)-1;
     if(tabs[idx]){ e.preventDefault(); tabs[idx].click(); }
@@ -872,6 +999,11 @@ $("issueBtn").onclick=async function(){
   }catch(e){ setNet('<span style="color:var(--danger)">失败</span>：'+e.message); }
 };
 
+/* PWA */
+if("serviceWorker" in navigator){
+  window.addEventListener("load",function(){ navigator.serviceWorker.register("./sw.js").catch(function(){}); });
+}
+
 /* 启动 */
 (function boot(){
   var h=location.hash.replace(/^#/,"");
@@ -884,7 +1016,193 @@ $("issueBtn").onclick=async function(){
   if(p.seed) $("genBtn").click();
 })();
 
+
+/* ================= 法条对照卡 ================= */
+var LAW_CARDS=[
+ {re:/邮电部/,title:"引用了已删除的“邮电部”",bad:"必须使用邮电部国家公用电信网……",good:"必须使用国家公用电信网……",basis:"2024-03-10 国务院令第 777 号删去“邮电部”，2024-05-01 施行"},
+ {re:/网络安全法[^。]{0,30}第二十九条/,title:"条号错位",bad:"《网络安全法》第二十九条：不得侵入他人网络……",good:"该内容在第二十七条；第二十九条是“支持网络运营者合作”",basis:"《网络安全法》第二十七条、第二十九条"},
+ {re:/情节严重的，处三年以上七年以下/,title:"刑期抬档",bad:"情节严重的，处三年以上七年以下",good:"情节严重：三年以下；情节特别严重：三年以上七年以下",basis:"《刑法》第二百八十五条第三款"},
+ {re:/刑事拘留[^。]{0,16}(定罪|构成犯罪)|刑拘[^。]{0,12}定罪/,title:"程序当结论",bad:"刑拘即构成犯罪",good:"刑事拘留是强制措施，不等于定罪",basis:"《刑事诉讼法》"},
+ {re:/高额罚款/,title:"幅度失真",bad:"高额罚款",good:"警告，可并处 15000 元以下罚款",basis:"《暂行规定》第十四条"},
+ {re:/什么都没有浏览/,title:"持有即违法",bad:"什么都没浏览也违法",good:"需实际使用非法信道联网；安装未使用不等于使用",basis:"《行政处罚法》第三十三条"}
+];
+function renderLawCards(text){
+  var hits=LAW_CARDS.filter(function(c){return c.re.test(text);});
+  if(!hits.length) return "";
+  return '<h3 style="font-size:13px;margin:18px 0 8px">法条对照 · '+hits.length+' 处</h3>'+
+    hits.map(function(c){
+      return '<div class="lawcard"><h4>'+esc(c.title)+'</h4><div class="r2">'+
+        '<span class="k">它说的</span><span class="bad">'+esc(c.bad)+'</span>'+
+        '<span class="k">实际是</span><span class="good">'+esc(c.good)+'</span>'+
+        '</div><div class="basis">依据：'+esc(c.basis)+'</div></div>';
+    }).join("");
+}
+
+/* ================= 历史记录 ================= */
+var HIST_KEY="avhist";
+function loadHist(){ try{ return JSON.parse(localStorage.getItem(HIST_KEY)||"[]"); }catch(e){ return []; } }
+function pushHist(text,a,f){
+  var h=loadHist();
+  h.unshift({t:Date.now(),score:a.score,faction:f.top.name,text:text.slice(0,4000),snip:text.slice(0,60)});
+  h=h.slice(0,20);
+  try{ localStorage.setItem(HIST_KEY,JSON.stringify(h)); }catch(e){}
+  renderHist();
+}
+function renderHist(){
+  var h=loadHist(), box=$("hist");
+  if(!box) return;
+  if(!h.length){ box.innerHTML='<div class="note" style="padding:10px">暂无记录</div>'; return; }
+  box.innerHTML=h.map(function(x,i){
+    var d=new Date(x.t);
+    var t=(d.getMonth()+1)+"/"+d.getDate()+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
+    return '<div class="hi" data-i="'+i+'"><span class="sc">'+x.score+'</span><span style="flex:1">'+esc(x.snip)+'…</span><span class="note">'+esc(x.faction)+' · '+t+'</span></div>';
+  }).join("");
+  Array.prototype.forEach.call(box.querySelectorAll(".hi"),function(el){
+    el.onclick=function(){
+      var i=parseInt(el.getAttribute("data-i"),10), rec=loadHist()[i];
+      if(rec){ $("detectInput").value=rec.text; updateStat(); renderDetect(rec.text); }
+    };
+  });
+}
+
+/* ================= 语料库 ================= */
+var CORPUS=[
+["A11","2026-09-02","广西国际商务职院","网络翻墙不可为","纪律派","军队祖本/战友/纪律条令","请战友们自觉遵守用网规则"],
+["A8","2026-11-03","建宁融媒","全社会警示","纪律派","部队纪律残留/OpenClaw","请同志们自觉遵守"],
+["A17","2026-11-11","IDSU（广州美院）","翻墙不是小事","条文派","285抬档/党纪最准","你会不会动心"],
+["A5","2026-11-15","罗坑发布","一次翻墙毁前程","纪律派","引号篡改/0penClaw","不存在任何合理例外"],
+["A10","2026-10-27","广西国商院","翻墙警示案例","纪律派","新旧条文并存/已删除","校规影响"],
+["A20","2026-11-29","SCI科研帮","高校教师被开除","纪律派","五源堆叠/商业号","仅用于学术分享"],
+["A19","2026-11-29","重庆医药科技学校","翻墙行为不可为","纪律派","歙县公安/免责声明","请同志们"],
+["A18","2026-11-29","伦教中学","高校教师被开除","纪律派","标题示众/双一流教讯","高校教师，多次翻墙"],
+["A7","2026-11-28","源城发布","翻墙破网你违法了","纪律派","以名定罪/无忧行","三不原则"],
+["A6","2026-11-27","长沙环保职院","翻墙并非自由","案例派","零法条/整句重复","三种结局无一幸免"],
+["A13","2026-11-27","大连民族大学","侥幸翻墙代价沉重","服务派","七源同源/20人警告","走校内审批流程"],
+["A16","2026-11-27","平安漳州e家","VPN翻墙高危泄密","服务派","承认合法渠道","通过单位申请"],
+["A3","2026-11-26","陕能科信","一键翻墙藏陷阱","条文派","性质误判/稻草人","裹着糖衣的陷阱"],
+["A4","2026-11-26","平安许陶","别再侥幸","条文派","证据与结论反向","跨过三大运营商"],
+["A14","2026-11-26","安财工管先锋","翻墙不可行","条文派","487次/Chrome禁品","每次解锁算一次"],
+["A15","2026-11-28","平安杭医","翻墙处罚案例","条文派","48小时跨省复制","广大职工"],
+["A12","2026-11-28","XZ研学时光","高校师生注意","条文派","100%保真/零校对","后果比想象中严重"],
+["A21","2026-11-28","陕农大人工智能院","勘破翻墙误区","案例派","第二条谱系/科研专线","五大致命风险"],
+["A22","2026-11-28","开州发布","教师周某被开除","纪律派（爆款体）","改写版/墙=法律","一张去园区的单程票"],
+["A1","","（转载）","公安警示","案例派","缅甸案/因果错置","61名受害者"],
+["A2","","南渡印记","大学生翻墙警示","案例派","5案例/未获立案","留下终身遗憾"],
+["A9","","高校信息化应用","高校师生网络法治","条文派","同案两结局","无意不免责"]
+];
+var FCOLOR={"纪律派":"#ff6b6b","纪律派（爆款体）":"#ff8a5b","案例派":"#ffb454","条文派":"#7aa2ff","服务派":"#4ade80"};
+function renderTimeline(){
+  var box=$("timeline"); if(!box) return;
+  var dated=CORPUS.filter(function(x){return x[1];});
+  if(!dated.length){ box.innerHTML=""; return; }
+  var ts=dated.map(function(x){return new Date(x[1]+"T00:00:00").getTime();});
+  var min=Math.min.apply(null,ts), max=Math.max.apply(null,ts);
+  var span=Math.max(1,max-min);
+  box.innerHTML=dated.map(function(x){
+    var t=new Date(x[1]+"T00:00:00").getTime();
+    var left=2+((t-min)/span)*96;
+    var c=FCOLOR[x[4]]||"#888";
+    return '<span class="dot" style="left:'+left+'%;background:'+c+'" data-id="'+x[0]+'" title="'+x[0]+' '+x[1]+' '+esc(x[2])+'"></span>'+
+      (x[0]==="A11"||x[0]==="A18"||x[0]==="A20"?'<span class="lbl" style="left:'+left+'%">'+x[1].slice(5)+'</span>':"");
+  }).join("");
+  Array.prototype.forEach.call(box.querySelectorAll(".dot"),function(el){
+    el.onclick=function(){ showCorpus(el.getAttribute("data-id")); };
+  });
+}
+function renderCorpusTable(){
+  var q=($("cfSearch")?$("cfSearch").value:"").trim().toLowerCase();
+  var f=($("cfFilter")?$("cfFilter").value:"");
+  var rows=CORPUS.filter(function(x){
+    if(f && x[4].indexOf(f)<0) return false;
+    if(q && (x[0]+x[2]+x[3]+x[5]).toLowerCase().indexOf(q)<0) return false;
+    return true;
+  });
+  var html='<table><thead><tr><th>ID</th><th>日期</th><th>机构</th><th>标题</th><th>派系</th><th>主要缺陷</th></tr></thead><tbody>';
+  rows.forEach(function(x){
+    html+='<tr class="clickable" data-id="'+x[0]+'"><td>'+x[0]+'</td><td>'+(x[1]||"—")+'</td><td>'+esc(x[2])+'</td><td>'+esc(x[3])+'</td><td><span style="color:'+(FCOLOR[x[4]]||"#888")+'">'+esc(x[4])+'</span></td><td class="note">'+esc(x[5])+'</td></tr>';
+  });
+  html+='</tbody></table>';
+  $("corpusTable").innerHTML=html;
+  Array.prototype.forEach.call($("corpusTable").querySelectorAll("tr.clickable"),function(tr){
+    tr.onclick=function(){ showCorpus(tr.getAttribute("data-id")); };
+  });
+}
+function showCorpus(id){
+  var x=CORPUS.filter(function(y){return y[0]===id;})[0];
+  if(!x) return;
+  var html='<div class="cmpbox" style="margin-bottom:14px"><b style="font-size:15px">'+x[0]+' · '+esc(x[3])+'</b>'+
+    '<div class="note">'+esc(x[2])+' · '+(x[1]||"日期未标")+' · <span style="color:'+(FCOLOR[x[4]]||"#888")+'">'+esc(x[4])+'</span></div>'+
+    '<div class="note">缺陷：'+esc(x[5])+'</div>'+
+    '<div class="note">代表句：<code>'+esc(x[6])+'</code></div></div>';
+  $("corpusTable").insertAdjacentHTML("beforebegin",html);
+}
+
+/* ================= 双文本对比 ================= */
+function grams(t,n){
+  var s=t.replace(/[\s，。！？、；：“”‘’（）《》…—]/g,"");
+  var out=[];
+  for(var i=0;i+n<=s.length;i++) out.push(s.slice(i,i+n));
+  return out;
+}
+function jaccard(a,b){
+  var A=new Set(grams(a,8)), B=new Set(grams(b,8));
+  if(!A.size||!B.size) return 0;
+  var inter=0; A.forEach(function(x){ if(B.has(x)) inter++; });
+  return inter/(A.size+B.size-inter);
+}
+function sharedPhrases(a,b){
+  var A=a.replace(/\s+/g,""), B=b.replace(/\s+/g,"");
+  var hit={}, res=[], i;
+  for(i=0;i+8<=A.length;i++){ var g=A.slice(i,i+8); if(B.indexOf(g)>=0) hit[i]=true; }
+  var run="";
+  for(i=0;i<=A.length;i++){
+    if(hit[i]){ run+=A[i]; }
+    else if(run){ res.push(run); run=""; }
+  }
+  var uniq={};
+  res=res.filter(function(x){ var k=x.slice(0,40); if(uniq[k]) return false; uniq[k]=1; return x.length>=10; });
+  res.sort(function(x,y){return y.length-x.length;});
+  return res.slice(0,8);
+}
+function cmpStat(t){
+  var a=analyze(t), f=faction(t,a);
+  return "分数 <b>"+a.score+"</b> · 派系 <b>"+f.top.name+"</b> · 字数 <b>"+t.replace(/\s/g,"").length+"</b>";
+}
+function runCompare(){
+  var A=$("cmpA").value, B=$("cmpB").value;
+  if(!A.trim()||!B.trim()) return alert("两边都要有内容");
+  $("cmpStatA").innerHTML=cmpStat(A);
+  $("cmpStatB").innerHTML=cmpStat(B);
+  var sim=Math.round(jaccard(A,B)*100);
+  var sh=sharedPhrases(A,B);
+  $("cmpOut").innerHTML='<div class="cmpout"><div class="cmpbox"><div class="note">A 分数</div><b>'+analyze(A).score+'</b></div>'+
+    '<div class="cmpbox"><div class="note">B 分数</div><b>'+analyze(B).score+'</b></div></div>'+
+    '<div class="cmpbox" style="margin-top:14px"><div class="note">8-gram 相似度</div><b>'+sim+'%</b>'+
+    '<div class="shared" style="margin-top:10px">共有片段：<br>'+
+    (sh.length?sh.map(function(x){return '<code>'+esc(x)+'</code>';}).join(" "):"无长片段重合")+'</div></div>';
+}
+
+/* ================= 评测：自定义集 + PR 曲线 ================= */
+var CURSET=null;
+function curSet(){ return CURSET||EVAL_SET; }
+function drawPR(rows){
+  var box=$("prBox"); if(!box) return;
+  if(!rows.length){ box.innerHTML=""; return; }
+  var W=320,H=220,PAD=28;
+  var pts=rows.map(function(r){ return [PAD+(1-r.R)*(W-PAD*2), PAD+(1-r.P)*(H-PAD*2)]; });
+  var poly=pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1);}).join(" ");
+  box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'">'+
+    '<rect x="'+PAD+'" y="'+PAD+'" width="'+(W-PAD*2)+'" height="'+(H-PAD*2)+'" fill="none" stroke="var(--line)"/>'+
+    '<text x="'+(W/2)+'" y="'+(H-6)+'" fill="var(--muted)" font-size="10" text-anchor="middle">Recall</text>'+
+    '<text x="10" y="'+(H/2)+'" fill="var(--muted)" font-size="10" transform="rotate(-90 10 '+(H/2)+')" text-anchor="middle">Precision</text>'+
+    '<polyline points="'+poly+'" fill="none" stroke="var(--accent)" stroke-width="2"/>'+
+    '</svg>';
+}
+
 updateStat();
+renderHist();
+renderTimeline();
+renderCorpusTable();
 
 window.__gen={build:build,analyze:analyze,fingerprint:fingerprint,heat:heat,runEval:runEval,renderDetect:renderDetect,EVAL_SET:EVAL_SET};
 })();

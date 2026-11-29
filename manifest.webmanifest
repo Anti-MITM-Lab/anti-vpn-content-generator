@@ -1,0 +1,17 @@
+{
+  "name": "反翻墙通稿 · 语料生成器与检测器",
+  "short_name": "通稿检测器",
+  "description": "22 篇同源文本逆向的模板语料生成器与检测器",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0f1115",
+  "theme_color": "#0f1115",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
