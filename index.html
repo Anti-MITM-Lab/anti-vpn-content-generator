@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>反翻墙通稿 · 语料生成器与检测器</title>
+<meta name="description" content="基于 17 篇同源文本逆向的模板语料生成器与八/十二特征检测器，用于文本检测研究。">
+<style>
+  :root{
+    --bg:#0f1115; --panel:#161a21; --panel2:#1c212a; --line:#272d39;
+    --fg:#e7eaf0; --muted:#8b93a3; --accent:#7aa2ff; --accent2:#4f7cff;
+    --warn:#ffb454; --danger:#ff6b6b; --ok:#4ade80; --mark:#3a2f12; --markb:#8a6a1f;
+  }
+  body.light{
+    --bg:#f6f7f9; --panel:#ffffff; --panel2:#f0f2f5; --line:#dfe3ea;
+    --fg:#1a1d24; --muted:#66707f; --accent:#2f5fe0; --accent2:#2f5fe0;
+    --warn:#9a6b00; --danger:#c0392b; --ok:#1e7d45; --mark:#fff2c2; --markb:#e0b84a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--bg);color:var(--fg);font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+  header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+  header h1{font-size:15px;margin:0;font-weight:650}
+  .tag{font-size:11px;color:var(--warn);border:1px solid var(--markb);background:var(--mark);padding:2px 8px;border-radius:99px}
+  .sp{flex:1}
+  .icon-btn{background:transparent;border:1px solid var(--line);color:var(--muted);width:32px;height:32px;border-radius:8px;cursor:pointer}
+  .icon-btn:hover{color:var(--fg)}
+  .wrap{display:grid;grid-template-columns:400px 1fr;height:calc(100vh - 57px)}
+  .left{border-right:1px solid var(--line);overflow:auto;padding:16px 16px 50px}
+  .right{overflow:hidden;display:flex;flex-direction:column}
+  .sec{margin-bottom:18px}
+  .sec h2{font-size:11px;letter-spacing:1.3px;color:var(--muted);margin:0 0 10px;font-weight:700}
+  label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+  select,input[type=number],input[type=text],input[type=password],textarea{
+    width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--fg);
+    border-radius:8px;padding:8px 10px;font-size:13px;outline:none;font-family:inherit}
+  select:focus,input:focus,textarea:focus{border-color:var(--accent2)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .check{display:flex;align-items:center;gap:8px;font-size:12.5px;margin:6px 0;cursor:pointer}
+  .check input{accent-color:var(--accent2);width:15px;height:15px;margin:0}
+  button{background:var(--panel2);border:1px solid var(--line);color:var(--fg);padding:8px 14px;border-radius:8px;cursor:pointer;font-size:13px}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent2);border-color:var(--accent2);color:#fff;font-weight:600}
+  button.primary:hover{filter:brightness(1.08)}
+  .btns{display:flex;gap:8px;flex-wrap:wrap}
+  .tabs{display:flex;gap:2px;padding:0 14px;border-bottom:1px solid var(--line);background:var(--bg);overflow-x:auto}
+  .tab{padding:11px 14px;font-size:13px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+  .tab.on{color:var(--fg);border-bottom-color:var(--accent);font-weight:600}
+  .panes{flex:1;overflow:auto}
+  .pane{display:none;padding:18px 20px 70px}
+  .pane.on{display:block}
+  .doc{white-space:pre-wrap;word-break:break-word;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px;font-size:13.5px;line-height:1.95;font-family:inherit;margin:0}
+  .meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .chip{font-size:11px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);background:var(--panel2);color:var(--muted)}
+  .chip.warn{color:var(--warn);border-color:var(--markb);background:var(--mark)}
+  .chip.bad{color:var(--danger);border-color:var(--danger);background:transparent}
+  .chip.ok{color:var(--ok);border-color:var(--ok);background:transparent}
+  .note{font-size:12.5px;color:var(--muted);line-height:1.8}
+  .note b{color:var(--fg)}
+  .note code{background:var(--panel2);padding:1px 6px;border-radius:5px;border:1px solid var(--line);font-size:12px}
+  .banner{background:var(--mark);border:1px solid var(--markb);color:var(--warn);padding:10px 14px;border-radius:8px;font-size:12.5px;margin-bottom:14px;line-height:1.7}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.5px}
+  tr.hit td:first-child{color:var(--danger);font-weight:600}
+  mark{background:var(--mark);color:inherit;border-bottom:1px solid var(--markb);border-radius:2px;padding:0 1px}
+  .score{display:flex;align-items:center;gap:16px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:16px}
+  .dial{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-size:19px;font-weight:700;flex:none;background:conic-gradient(var(--c) calc(var(--p)*1%), var(--panel2) 0)}
+  .dial span{width:58px;height:58px;border-radius:50%;background:var(--panel);display:grid;place-items:center}
+  .verdict{font-size:13px;line-height:1.7}
+  .verdict b{font-size:15px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  footer{padding:9px 16px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);background:var(--panel)}
+  @media (max-width:900px){.wrap{grid-template-columns:1fr;height:auto}.left{border-right:none;border-bottom:1px solid var(--line)}.right{overflow:visible}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>反翻墙通稿 · 语料生成器 / 检测器</h1>
+  <span class="tag">合成样本 · 检测研究</span>
+  <span class="sp"></span>
+  <button class="icon-btn" id="themeBtn" title="切换主题">◐</button>
+</header>
+
+<div class="wrap">
+  <aside class="left">
+    <div class="sec">
+      <h2>生成参数</h2>
+      <div class="row">
+        <div><label>变体</label>
+          <select id="variant">
+            <option value="classic">案例版</option>
+            <option value="myth">误区版（零案例）</option>
+            <option value="qa">问答版</option>
+            <option value="mixed">混合版</option>
+          </select></div>
+        <div><label>篇幅</label>
+          <select id="length">
+            <option value="short">短 · 600 字</option>
+            <option value="normal" selected>中 · 1100 字</option>
+            <option value="long">长 · 1800 字</option>
+          </select></div>
+      </div>
+      <div class="row">
+        <div><label>样本数</label><input type="number" id="count" value="1" min="1" max="300"></div>
+        <div><label>种子</label><input type="number" id="seed" value="20261128"></div>
+      </div>
+      <label>受众称呼</label>
+      <select id="audience">
+        <option value="师生">师生</option>
+        <option value="同志">同志们</option>
+        <option value="战友">战友（军队残留）</option>
+        <option value="职工">广大职工</option>
+        <option value="同学">同学们</option>
+        <option value="auto">随机</option>
+      </select>
+    </div>
+
+    <div class="sec">
+      <h2>缺陷注入</h2>
+      <label class="check"><input type="checkbox" id="defLaw" checked> 旧法条（邮电部）</label>
+      <label class="check"><input type="checkbox" id="defArticle" checked> 条号错位（27→29）</label>
+      <label class="check"><input type="checkbox" id="defPenalty" checked> 刑期抬档（285 条）</label>
+      <label class="check"><input type="checkbox" id="defProc" checked> 程序当结论</label>
+      <label class="check"><input type="checkbox" id="defDup" checked> 整句重复</label>
+      <label class="check"><input type="checkbox" id="defResidue" checked> 称呼残留</label>
+      <label class="check"><input type="checkbox" id="defBrand" checked> 品牌乱列</label>
+      <label class="check"><input type="checkbox" id="defWatermark" checked> 正文水印</label>
+      <div class="btns" style="margin-top:12px">
+        <button class="primary" id="genBtn">生成</button>
+        <button id="randBtn">换种子</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>导出</h2>
+      <div class="btns">
+        <button id="expJsonl">JSONL</button>
+        <button id="expCsv">CSV</button>
+        <button id="expMd">Markdown</button>
+        <button id="copyCur">复制当前</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>GitHub（只读）</h2>
+      <div class="note" style="margin-bottom:8px">浏览器不能按请求指定代理，请先把系统/浏览器代理设为本地端口。</div>
+      <label>Token（可选，仅内存）</label>
+      <input type="password" id="token" placeholder="ghp_... 可留空">
+      <div class="btns" style="margin-top:10px">
+        <button id="netBtn">连通性</button>
+        <button id="issueBtn">issue #1</button>
+      </div>
+      <div class="note" id="netOut" style="margin-top:10px"></div>
+    </div>
+  </aside>
+
+  <main class="right">
+    <div class="tabs">
+      <div class="tab on" data-pane="preview">预览</div>
+      <div class="tab" data-pane="detect">检测器</div>
+      <div class="tab" data-pane="batch">批量</div>
+      <div class="tab" data-pane="export">导出</div>
+      <div class="tab" data-pane="about">说明</div>
+    </div>
+    <div class="panes">
+      <div class="pane on" id="pane-preview">
+        <div class="banner">全部文本为<b>模板合成的虚构样本</b>，含<b>故意注入的错误</b>，不得作为法律依据，不得冒充真实机构发布。</div>
+        <div class="meta" id="metaBar"></div>
+        <pre class="doc" id="doc">点击「生成」开始。</pre>
+      </div>
+
+      <div class="pane" id="pane-detect">
+        <div class="note" style="margin-bottom:10px">12 条特征，按权重计分；命中处会在原文中高亮。可直接粘贴任意真实文章来测。</div>
+        <textarea id="detectInput" style="height:160px" placeholder="粘贴待检测文本…"></textarea>
+        <div class="btns" style="margin:10px 0 16px">
+          <button class="primary" id="detectBtn">检测</button>
+          <button id="detectCur">检测当前样本</button>
+          <button id="detectClear">清空</button>
+        </div>
+        <div id="detectOut"></div>
+      </div>
+
+      <div class="pane" id="pane-batch">
+        <div class="note" style="margin-bottom:10px">每批最多 300 条。分数越高越像模板产物。</div>
+        <div id="batchOut" class="note">先生成一批样本。</div>
+      </div>
+
+      <div class="pane" id="pane-export">
+        <div class="note" style="margin-bottom:12px">导出含 <code>synthetic:true</code> 与 <code>defects</code> 标注，可直接作训练集。</div>
+        <pre class="doc" id="exportPreview">尚未生成。</pre>
+      </div>
+
+      <div class="pane" id="pane-about">
+        <h3 style="margin-top:0">这是什么</h3>
+        <p class="note">把 17 篇同源文本逆向成一条文本生产函数：十个句式槽、七段结构、六个变量、十案例素材池。每次生成都是一次<b>模板演示</b>——证明这类文本可以在没有任何事实核查的情况下被批量产出。</p>
+        <h3>检测器怎么算</h3>
+        <p class="note">12 条特征各有权重（6—12 分），命中即累加，满分 90 分归一到 100。<b>≥45</b> 高度疑似，<b>22—44</b> 中度，<b>&lt;22</b> 低。特征包括：定义含结论、绝对化、匿名案例、标题失配、法条版本、条号错、刑期抬档、程序当结论、整句重复、称呼错位、建议无入口、模态错配。</p>
+        <h3>代理说明</h3>
+        <p class="note">浏览器没有“按请求指定代理”的 API。页面里的 <code>fetch()</code> 只能走系统/浏览器已配置的代理。可行路径：系统全局代理、PAC、扩展（chrome.proxy）、本地宿主程序。本页用第一种，并提供出口 IP 自检。</p>
+        <h3>Token 与安全</h3>
+        <p class="note">只读接口不需要 Token；带了可把限额从 60/时 提到 5000/时。Token 仅存内存，刷新即失。本工具<b>不做任何写操作</b>：网页持有写权限 Token 会被扩展或 XSS 读取，风险不值得冒。</p>
+        <h3>伦理边界</h3>
+        <p class="note">默认加水印；导出必带 <code>synthetic:true</code>；不使用真实机构名；不提供发布、群发、提交接口。用途是训练与评测检测器、做传播学与文本分析。</p>
+      </div>
+    </div>
+  </main>
+</div>
+<footer>单文件 · 无外部依赖 · 数据不出本机（除 GitHub 只读请求）</footer>
+
+<script>
+(function(){
+"use strict";
+
+/* ============ 工具 ============ */
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function pick(rng,arr){ return arr[Math.floor(rng()*arr.length)]; }
+function pickN(rng,arr,n){ var pool=arr.slice(),out=[]; while(pool.length&&out.length<n){ out.push(pool.splice(Math.floor(rng()*pool.length),1)[0]); } return out; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function $(id){ return document.getElementById(id); }
+
+/* ============ 素材池 ============ */
+var HOOKS=[
+ "打开电脑、接入网络，查资料、看新闻、追课程，早已是我们日常的一部分。正因为上网如此自然，一些看似不起眼的操作，反而最容易让人放下戒心。",
+ "很多人以为，“翻墙”只是个人上网的小操作，只要不发布内容，就无人追责。",
+ "想查境外文献，链接打不开；想看国际赛事，页面加载不出。这时有人说，装个工具就能访问外网——你会不会动心？",
+ "网络空间不是法外之地，也没有“旁观者”。",
+ "世界那么大，总有人想去看看；外服游戏更刺激，总有人想去玩玩。"
+];
+var DEFS=[
+ "所谓“翻墙”，是指通过 VPN、代理软件、游戏加速器等技术手段，绕过国家网络监管，非法访问境外受限网站的行为。",
+ "“墙”，是我国依法建立的网络安全管理体系。所谓“翻墙”，就是通过非官方、未获授权的技术手段绕开这套防护，访问原本无法直接打开的境外网站和服务。",
+ "“翻墙”又称“破网”，指未经国家主管部门批准，使用非合规信道进行国际联网、访问境外受限网络资源的行为。"
+];
+var ACTS=[
+ "购买、使用各类非正规 VPN、“加速器”“跨境上网”工具",
+ "通过浏览器插件、修改系统代理或 DNS 绕过监管访问境外网站",
+ "租用境外服务器自建 VPN、代理节点，供自己或他人使用",
+ "在境内使用境外 SIM 卡、漫游服务访问受限网站",
+ "使用改装的“翻墙路由器”“翻墙盒子”等硬件设备上网"
+];
+var HARMS=[
+ "个人信息被“打包出售”：来路不明的联网工具可能捆绑木马、后门，账号密码、身份证照片、银行卡信息、聊天记录都可能被后台窃取。",
+ "设备被“动手脚”：部分软件会在安装时私自篡改 DNS 配置，导致教务系统、网银等页面打不开、加载慢、跳转失败。",
+ "你的设备可能沦为“跳板”：部分服务由境外势力操控，电脑和手机存在被远程控制的风险。",
+ "思想观念遭受侵蚀：境外网络充斥着暴力、色情、极端主义等有害信息，长期接触易被误导。",
+ "全程留痕：校园网出口和运营商侧均依法留存网络日志，非法跨境访问行为可以被识别和追溯。"
+];
+var CASES=[
+ {t:"转发不良信息受处分",who:"某高校学生",act:"多次通过 VPN 登录境外网站，浏览不良信息，并以截图、录屏方式保存后转发至宿舍微信群",end:"被公安机关调查谈话，学校给予留校察看 12 个月处分"},
+ {t:"境外平台发视频被处罚",who:"牛某",act:"在家中使用 VPN “翻墙”，并在境外视频平台多次发布视频",end:"经举报查实，被公安机关给予警告的行政处罚"},
+ {t:"搭建售卖平台获刑",who:"张某",act:"未经许可搭建“翻墙”APP 平台并推广，用户达 1.4 万余人、充值金额 47 万余元",end:"法院以提供侵入、非法控制计算机信息系统程序、工具罪，判处有期徒刑三年、缓刑三年，并处罚金 8 万元"},
+ {t:"教师发布极端内容被开除",who:"某高校教师",act:"浏览境外网站后，将接触到的内容翻译并发布在个人微博，累计 221 篇，浏览量超 5000 次",end:"被依法刑事拘留，学校依据师德师风要求给予开除处分"},
+ {t:"涉密资料被窃",who:"某涉密单位工作人员",act:"为访问境外学术论坛，误装实为境外间谍情报机关研发的“翻墙”软件",end:"设备被远程控制，大量涉密研究资料被窃取，被依法追究刑事责任"},
+ {t:"轻信高薪广告偷渡",who:"学生李某",act:"刷到“轻松月入百万”的招聘广告，翻墙沟通后偷渡出境",end:"刚过边境即被控制，后经家属报警、驻外使馆协助才平安回国"},
+ {t:"集体翻墙被警告",who:"某高校 20 名本科生",act:"在两天内使用校园网账号通过 VPN 访问境外网络，被网络安全监测系统记录",end:"鉴于首次违规、未传播、未获利，学院对 20 人作出警告处分"}
+];
+var LAWS=[
+ {name:"《计算机信息网络国际联网管理暂行规定》",art:"第六条",text:"计算机信息网络直接进行国际联网，必须使用国家公用电信网提供的国际出入口信道。任何单位和个人不得自行建立或者使用其他信道进行国际联网。",old:"计算机信息网络直接进行国际联网，必须使用邮电部国家公用电信网提供的国际出入口信道。任何单位和个人不得自行建立或者使用其他信道进行国际联网。",key:"law"},
+ {name:"《计算机信息网络国际联网管理暂行规定》",art:"第十四条",text:"违反本规定第六条、第八条和第十条规定的，由公安机关责令停止联网，给予警告，可以并处 15000 元以下的罚款；有违法所得的，没收违法所得。",key:"pen"},
+ {name:"《中华人民共和国网络安全法》",art:"第二十七条",text:"任何个人和组织不得从事非法侵入他人网络、干扰他人网络正常功能、窃取网络数据等危害网络安全的活动；不得提供专门用于从事侵入网络、干扰网络正常功能及防护措施、窃取网络数据等危害网络安全活动的程序、工具。",key:"net"},
+ {name:"《中华人民共和国刑法》",art:"第二百八十五条第三款",text:"提供专门用于侵入、非法控制计算机信息系统的程序、工具，情节严重的，处三年以下有期徒刑或者拘役，并处或者单处罚金；情节特别严重的，处三年以上七年以下有期徒刑，并处罚金。",wrong:"情节严重的，处三年以上七年以下有期徒刑，并处罚金。",key:"pen285"},
+ {name:"《中国共产党纪律处分条例》",art:"第五十二条第三款",text:"私自阅看、浏览、收听第五十条、第五十一条所列内容之一的报刊、书籍、音像制品、电子读物，以及网络文本、图片、音频、视频资料等，情节严重的，给予警告、严重警告或者撤销党内职务处分。",key:"party"}
+];
+var MYTHS=[
+ ["自用于娱乐、查资料、看新闻不违法","违法判定看信道合规性，不以使用目的作为豁免条件"],
+ ["安装游戏加速器不算翻墙","部分加速器本质属于非法跨境代理，建立非合规访问信道"],
+ ["科研学习需要外文文献，翻墙属于正当理由","确有需要的，应走单位或学校的合规审批渠道"],
+ ["手机自带境外上网功能，属于合规服务","部分内置跨境功能并未取得国内审批许可"],
+ ["App 商店付费购买的 VPN 就是正规工具","未经审批，付费与免费同样属于非法工具"],
+ ["使用匿名代理可以隐藏上网痕迹","网络访问具备完整溯源链路，不存在彻底掩盖痕迹的手段"],
+ ["免费分享给亲友，没有盈利就不违法","无偿向多人提供工具，达到情节标准同样可能触犯刑法"],
+ ["软件后台自动连接，非主观操作就无责","设备产生的访问记录客观存在，使用者需对本人设备负责"]
+];
+var ENDS=[
+ "网络空间不是法外之地。别让“一键”的便利，换来难以承受的代价。",
+ "严守法律红线，坚决抵制一切“翻墙”工具。确有需要的，走单位或学校规定的合规渠道。",
+ "一次点击留下的痕迹，可能伴随很久；一次侥幸换来的“方便”，代价或许是整个人生轨迹的改写。"
+];
+var TITLES=[
+ "别再侥幸！“翻墙”不是自由，是违法高危操作！",
+ "一次“翻墙”，可能毁掉前程！师生家长必看",
+ "网络“翻墙”不可为，违纪违法前程毁",
+ "一键“翻墙”藏陷阱，守住底线保安宁",
+ "“翻墙”破网，你违法了",
+ "侥幸“翻墙”违法违纪，代价沉重！",
+ "高校师生注意！私自“翻墙”，后果比想象中严重"
+];
+
+/* ============ 生成 ============ */
+function lawsBlock(rng,opt,defects,n){
+  var pool=pickN(rng,LAWS,n),out=[];
+  pool.forEach(function(l){
+    var art=l.art,text=l.text;
+    if(l.key==="law"&&opt.defLaw){ text=l.old; defects.push({type:"law_outdated",note:"引用 2024 年已删的“邮电部”表述"}); }
+    if(l.key==="net"&&opt.defArticle){ art="第二十九条"; defects.push({type:"wrong_article",note:"网络安全法 27 条被写成 29 条"}); }
+    if(l.key==="pen285"&&opt.defPenalty){ text=l.wrong; defects.push({type:"penalty_inflated",note:"285 条“情节严重”被抬为“三年以上七年以下”"}); }
+    out.push(l.name+art+"："+text);
+  });
+  return out.join("\n");
+}
+
+function build(seed,opt){
+  var rng=mulberry32(seed),v=opt.variant,L=opt.length,defects=[];
+  var audience=opt.audience==="auto"?pick(rng,["师生","同志","职工","同学"]):opt.audience;
+  var title=pick(rng,TITLES),parts=[];
+
+  parts.push(pick(rng,HOOKS));
+
+  if(v==="qa"){
+    parts.push("一、什么是“墙”？\n"+pick(rng,DEFS));
+    parts.push("二、“翻墙”违法吗？\n只要使用了“翻墙”软件，不管目的是什么，学英语也好，查资料也罢，都属于违法违纪行为。");
+    parts.push("三、“翻墙”的危害有哪些？\n"+pickN(rng,HARMS,L==="short"?2:3).map(function(h,i){return (i+1)+". "+h;}).join("\n"));
+    parts.push("四、典型案例\n"+pickN(rng,CASES,L==="short"?2:3).map(function(c,i){return "案例"+(i+1)+"｜"+c.t+"："+c.who+c.act+"，"+c.end+"。";}).join("\n"));
+    parts.push("五、相关法律法规\n"+lawsBlock(rng,opt,defects,L==="short"?2:4));
+  }else{
+    parts.push("一、什么是“翻墙”？\n"+pick(rng,DEFS));
+    parts.push("二、以下行为都属于“翻墙”：\n"+pickN(rng,ACTS,L==="short"?3:5).map(function(a){return "● "+a+"；";}).join("\n"));
+    parts.push("三、“翻墙”的危害：\n"+pickN(rng,HARMS,L==="short"?2:4).map(function(h,i){return "其"+["一","二","三","四","五"][i]+"是"+h;}).join("\n"));
+    if(v!=="myth"){
+      parts.push("四、真实案例：\n"+pickN(rng,CASES,L==="short"?2:3).map(function(c,i){return "案例"+(i+1)+"｜"+c.t+"："+c.who+c.act+"，"+c.end+"。";}).join("\n"));
+    }
+    if(v==="myth"||v==="mixed"){
+      parts.push("五、常见认知误区：\n"+pickN(rng,MYTHS,L==="short"?4:8).map(function(m,i){return "误区"+(i+1)+"：以为"+m[0]+"。\n纠正："+m[1]+"。";}).join("\n"));
+    }
+    if(opt.defProc){
+      parts.push("需要说明的是，被刑事拘留即意味着行为已构成犯罪，相关记录将随之终身。");
+      defects.push({type:"procedure_conflated",note:"把刑事拘留当作定罪结论"});
+    }
+    var lawNum=(v==="myth"||v==="mixed")?"六":"五";
+    parts.push(lawNum+"、相关法律法规：\n"+lawsBlock(rng,opt,defects,L==="short"?2:4));
+  }
+  parts.push(pick(rng,ENDS));
+
+  var body=parts.join("\n\n");
+  if(opt.defResidue&&(audience==="战友"||audience==="职工")){
+    body="请"+audience+"自觉遵守用网规则，共同维护安全、清朗、有序的网络环境。\n\n"+body;
+  }
+  if(opt.defResidue&&audience==="师生"&&rng()<0.5){
+    body=body.replace("相关法律法规","相关法律法规（含部队纪律规定）");
+    defects.push({type:"audience_residue",note:"面向师生却出现“部队纪律规定”"});
+  }
+  if(opt.defDup){
+    var di=body.indexOf("。");
+    if(di>12&&di<160){
+      var sen=body.slice(0,di+1);
+      body=sen+sen+body.slice(di+1);
+      defects.push({type:"duplicate_sentence",note:"整句重复，校对缺失"});
+    }
+  }
+  if(opt.defBrand){
+    body=body+"\n\n重点防范：不得下载使用 YouTube、Chrome、Facebook、推特等软件，以及 0penClaw、快喵加速器、无忧行等 APP。";
+    defects.push({type:"brand_list",note:"把浏览器/游戏引擎/运营商 App 列为翻墙工具"});
+  }
+  if(opt.defWatermark){ body="【合成样本 · 仅用于检测研究 · 非真实通报】\n\n"+body; }
+
+  return {id:"syn-"+seed,seed:seed,synthetic:true,variant:v,audience:audience,title:title,body:body,defects:defects,
+    meta:{generatedAt:new Date().toISOString(),tool:"anti-vpn-content-generator",version:"2.0"}};
+}
+
+/* ============ 检测器 ============ */
+function findAll(re,t){
+  var out=[],m; re.lastIndex=0;
+  while((m=re.exec(t))!==null){
+    out.push({s:m.index,e:m.index+m[0].length,text:m[0]});
+    if(m[0]==="") re.lastIndex++;
+    if(out.length>=4) break;
+  }
+  return out;
+}
+var FEATURES=[
+ {id:"circular",name:"定义含结论",w:12,find:function(t){return findAll(/所谓[“"]?翻墙[”"]?.{0,40}?非法/g,t).concat(findAll(/翻墙[^。]{0,25}非法访问/g,t));}},
+ {id:"absolute",name:"绝对化表述",w:10,find:function(t){return findAll(/不存在任何合理例外|无一幸免|均属于违法|不管[^。]{0,10}都/g,t);}},
+ {id:"anon",name:"匿名案例",w:8,find:function(t){ if(!/某(高校|单位|地|公司|大学|学院)|李某|张某|王某|赵某/.test(t)) return []; if(/\d{4}年\d{1,2}月/.test(t)&&/法院|判决|通报/.test(t)) return []; return findAll(/某(高校|单位|地|公司|大学|学院)|李某|张某|王某|赵某/g,t); }},
+ {id:"title",name:"标题强度失配",w:12,find:function(t){ var head=t.slice(0,60); if(!/毁|高危|代价|后果|前程|毁掉|惨痛/.test(head)) return []; if(!/警告|记过|留校察看|批评教育|罚款 1000/.test(t)) return []; return findAll(/毁掉前程|高危|代价沉重|后果比想象中严重/g,t); }},
+ {id:"lawver",name:"法条版本过旧",w:10,find:function(t){return findAll(/邮电部/g,t);}},
+ {id:"article",name:"条号错位",w:8,find:function(t){return findAll(/网络安全法[^。]{0,30}第二十九条/g,t);}},
+ {id:"penalty",name:"刑期抬档",w:10,find:function(t){ if(!/二百八十五条/.test(t)) return []; if(/情节特别严重/.test(t)) return []; return findAll(/情节严重的，处三年以上七年以下/g,t); }},
+ {id:"procedure",name:"程序当结论",w:8,find:function(t){return findAll(/刑事拘留[^。]{0,20}(定罪|构成犯罪|判处)|逮捕[^。]{0,12}判|刑拘[^。]{0,12}定罪/g,t);}},
+ {id:"dup",name:"整句重复",w:8,find:function(t){ var m=t.match(/([\s\S]{12,60}?)\1/); return m?[{s:m.index,e:m.index+m[0].length,text:m[1]}]:[]; }},
+ {id:"audience",name:"称呼错位",w:6,find:function(t){ if(!/(师生|同学|学生)/.test(t)) return []; return findAll(/战友|同志们|广大职工/g,t); }},
+ {id:"nopath",name:"建议无入口",w:8,find:function(t){ if(!/走(官方|正规|合法)渠道|向学校申请|通过单位申请|申请合法/.test(t)) return []; if(/(部门|窗口|条件|时限|流程|网址|电话|材料)/.test(t)) return []; return findAll(/走(官方|正规|合法)渠道|向学校申请|通过单位申请|申请合法/g,t); }},
+ {id:"modal",name:"模态错配",w:8,find:function(t){ var c=(t.match(/可能/g)||[]).length; if(c<3) return []; if(!/均属|都属|必将|一定|必然/.test(t)) return []; return findAll(/必将|必然|均属于/g,t); }}
+];
+var DENOM=90;
+
+function analyze(text){
+  var items=FEATURES.map(function(f){
+    var hits=f.find(text)||[];
+    return {id:f.id,name:f.name,w:f.w,hit:hits.length>0,hits:hits.slice(0,3)};
+  });
+  var raw=items.reduce(function(a,b){return a+(b.hit?b.w:0);},0);
+  var score=Math.min(100,Math.round(raw/DENOM*100));
+  return {items:items,raw:raw,score:score,band:score>=45?"high":(score>=22?"mid":"low")};
+}
+
+function highlight(text,items){
+  var ranges=[];
+  items.forEach(function(it){ if(it.hit) it.hits.forEach(function(h){ ranges.push([h.s,h.e]); }); });
+  if(!ranges.length) return esc(text);
+  ranges.sort(function(a,b){return a[0]-b[0];});
+  var merged=[],cur=ranges[0];
+  for(var i=1;i<ranges.length;i++){
+    if(ranges[i][0]<=cur[1]) cur[1]=Math.max(cur[1],ranges[i][1]);
+    else { merged.push(cur); cur=ranges[i]; }
+  }
+  merged.push(cur);
+  var out="",last=0;
+  merged.forEach(function(r){
+    if(r[0]>last) out+=esc(text.slice(last,r[0]));
+    out+="<mark>"+esc(text.slice(r[0],r[1]))+"</mark>";
+    last=r[1];
+  });
+  out+=esc(text.slice(last));
+  return out;
+}
+
+function renderDetect(text){
+  if(!text.trim()){ $("detectOut").innerHTML='<div class="note">没有内容。</div>'; return; }
+  var a=analyze(text);
+  var color=a.band==="high"?"var(--danger)":(a.band==="mid"?"var(--warn)":"var(--ok)");
+  var verdict=a.band==="high"?"高度疑似模板产物":(a.band==="mid"?"中度疑似":"暂不判定");
+  var hitCount=a.items.filter(function(x){return x.hit;}).length;
+
+  var html='<div class="score"><div class="dial" style="--p:'+a.score+';--c:'+color+'"><span>'+a.score+'</span></div>'+
+    '<div class="verdict"><b style="color:'+color+'">'+verdict+'</b><br>'+
+    '命中 '+hitCount+' / '+a.items.length+' 条特征 · 权重合计 '+a.raw+' / '+DENOM+'<br>'+
+    '<span class="note">≥45 高度疑似 · 22—44 中度 · &lt;22 低</span></div></div>';
+
+  html+='<h3 style="font-size:13px;margin:18px 0 8px">原文标记</h3><pre class="doc">'+highlight(text,a.items)+'</pre>';
+
+  html+='<h3 style="font-size:13px;margin:18px 0 8px">特征明细</h3><table><thead><tr><th>特征</th><th>权重</th><th>命中</th><th>证据</th></tr></thead><tbody>';
+  a.items.forEach(function(it){
+    html+='<tr class="'+(it.hit?"hit":"")+'"><td>'+it.name+'</td><td>'+it.w+'</td><td>'+(it.hit?"●":"—")+'</td><td class="note">'+
+      (it.hit?esc(it.hits.map(function(h){return h.text;}).join(" / ")).slice(0,160):"")+'</td></tr>';
+  });
+  html+='</tbody></table>';
+  $("detectOut").innerHTML=html;
+}
+
+/* ============ 状态与渲染 ============ */
+var state={list:[],cur:null};
+
+function render(list){
+  state.list=list; state.cur=list[0];
+  var a=list[0],chips=[];
+  chips.push('<span class="chip ok">synthetic:true</span>');
+  chips.push('<span class="chip">seed '+a.seed+'</span>');
+  chips.push('<span class="chip">'+a.variant+'</span>');
+  chips.push('<span class="chip">'+a.audience+'</span>');
+  chips.push('<span class="chip">共 '+list.length+' 条</span>');
+  a.defects.forEach(function(d){chips.push('<span class="chip warn">'+d.type+'</span>');});
+  $("metaBar").innerHTML=chips.join("");
+  $("doc").textContent=a.title+"\n\n"+a.body;
+  $("exportPreview").textContent=list.slice(0,3).map(function(x){return JSON.stringify(x);}).join("\n");
+  $("detectInput").value=a.title+"\n\n"+a.body;
+  renderDetect(a.title+"\n\n"+a.body);
+  renderBatch();
+}
+
+function renderBatch(){
+  if(state.list.length<2){ $("batchOut").innerHTML="先生成一批样本（数量 > 1）。"; return; }
+  var html='<table><thead><tr><th>#</th><th>标题</th><th>变体</th><th>缺陷</th><th>分数</th></tr></thead><tbody>';
+  state.list.forEach(function(x,i){
+    var a=analyze(x.title+"\n\n"+x.body);
+    html+='<tr><td>'+i+'</td><td>'+esc(x.title).slice(0,30)+'</td><td>'+x.variant+'</td><td class="note">'+x.defects.map(function(d){return d.type;}).join(", ")+'</td><td>'+a.score+'</td></tr>';
+  });
+  html+='</tbody></table>';
+  $("batchOut").innerHTML=html;
+}
+
+/* ============ 事件 ============ */
+$("genBtn").onclick=function(){
+  var n=Math.max(1,Math.min(300,parseInt($("count").value||"1",10)));
+  var seed0=parseInt($("seed").value||"1",10);
+  var opt={variant:$("variant").value,length:$("length").value,audience:$("audience").value,
+    defLaw:$("defLaw").checked,defArticle:$("defArticle").checked,defPenalty:$("defPenalty").checked,
+    defProc:$("defProc").checked,defDup:$("defDup").checked,defResidue:$("defResidue").checked,
+    defBrand:$("defBrand").checked,defWatermark:$("defWatermark").checked};
+  var list=[]; for(var i=0;i<n;i++) list.push(build(seed0+i,opt));
+  render(list);
+  location.hash="seed="+seed0+"&n="+n+"&v="+opt.variant+"&len="+opt.length;
+};
+$("randBtn").onclick=function(){ $("seed").value=Math.floor(Math.random()*1e9); };
+
+document.querySelectorAll(".tab").forEach(function(t){
+  t.onclick=function(){
+    document.querySelectorAll(".tab").forEach(function(x){x.classList.remove("on");});
+    document.querySelectorAll(".pane").forEach(function(x){x.classList.remove("on");});
+    t.classList.add("on"); $("pane-"+t.dataset.pane).classList.add("on");
+  };
+});
+$("detectBtn").onclick=function(){ renderDetect($("detectInput").value); };
+$("detectCur").onclick=function(){ if(state.cur) renderDetect(state.cur.title+"\n\n"+state.cur.body); };
+$("detectClear").onclick=function(){ $("detectInput").value=""; $("detectOut").innerHTML=""; };
+
+function download(name,text){
+  var blob=new Blob([text],{type:"text/plain;charset=utf-8"});
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
+}
+$("expJsonl").onclick=function(){ if(!state.list.length) return alert("先生成"); download("corpus.jsonl",state.list.map(function(x){return JSON.stringify(x);}).join("\n")); };
+$("expCsv").onclick=function(){
+  if(!state.list.length) return alert("先生成");
+  var q=function(s){return '"'+String(s).replace(/"/g,'""')+'"';};
+  var rows=[["id","seed","synthetic","variant","audience","title","defects"].join(",")];
+  state.list.forEach(function(x){ rows.push([q(x.id),x.seed,x.synthetic,q(x.variant),q(x.audience),q(x.title),q(x.defects.map(function(d){return d.type;}).join("|"))].join(",")); });
+  download("corpus.csv",rows.join("\n"));
+};
+$("expMd").onclick=function(){
+  if(!state.list.length) return alert("先生成");
+  var md=state.list.map(function(x){return "## "+x.title+"\n\n> synthetic: true · seed: "+x.seed+" · variant: "+x.variant+"\n\n"+x.body;}).join("\n\n---\n\n");
+  download("corpus.md",md);
+};
+$("copyCur").onclick=function(){
+  if(!state.cur) return alert("先生成");
+  navigator.clipboard.writeText(state.cur.title+"\n\n"+state.cur.body).then(function(){ $("copyCur").textContent="已复制"; setTimeout(function(){$("copyCur").textContent="复制当前";},1200); });
+};
+
+/* ============ 主题 ============ */
+$("themeBtn").onclick=function(){ document.body.classList.toggle("light"); };
+
+/* ============ 网络 ============ */
+function setNet(h){ $("netOut").innerHTML=h; }
+function tokenHeaders(){
+  var t=$("token").value.trim();
+  return t?{"Authorization":"Bearer "+t,"Accept":"application/vnd.github+json"}:{"Accept":"application/vnd.github+json"};
+}
+$("netBtn").onclick=async function(){
+  setNet("检测中…"); var lines=[];
+  try{ var t0=performance.now(); var r=await fetch("https://api.github.com/rate_limit",{headers:tokenHeaders()});
+    var ms=Math.round(performance.now()-t0); var j=await r.json();
+    lines.push('<span style="color:var(--ok)">api.github.com 可达</span>（'+ms+' ms · 限额 '+j.rate.limit+'/时）');
+  }catch(e){ lines.push('<span style="color:var(--danger)">api.github.com 不可达</span>：'+e.message); }
+  try{ var r2=await fetch("https://api.ipify.org?format=json"); var j2=await r2.json();
+    lines.push('出口 IP：<b>'+j2.ip+'</b>');
+  }catch(e){ lines.push('<span style="color:var(--danger)">出口 IP 检测失败</span>：'+e.message); }
+  setNet(lines.join("<br>"));
+};
+$("issueBtn").onclick=async function(){
+  setNet("拉取中…");
+  try{ var r=await fetch("https://api.github.com/repos/Anti-MITM-Lab/BBS/issues/1",{headers:tokenHeaders()});
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    var j=await r.json();
+    setNet('已拉取：<b>'+esc(j.title)+'</b><br>作者 '+j.user.login+' · 评论 '+j.comments+' · 正文 '+j.body.length+' 字符');
+  }catch(e){ setNet('<span style="color:var(--danger)">失败</span>：'+e.message); }
+};
+
+/* ============ 启动：恢复 hash ============ */
+(function boot(){
+  var h=location.hash.replace(/^#/,"");
+  if(!h) return;
+  var p={}; h.split("&").forEach(function(kv){var a=kv.split("=");p[a[0]]=decodeURIComponent(a[1]||"");});
+  if(p.seed){ $("seed").value=p.seed; }
+  if(p.n){ $("count").value=p.n; }
+  if(p.v){ $("variant").value=p.v; }
+  if(p.len){ $("length").value=p.len; }
+  if(p.seed){ $("genBtn").click(); }
+})();
+
+window.__gen={build:build,analyze:analyze};
+})();
+</script>
+</body>
+</html>
