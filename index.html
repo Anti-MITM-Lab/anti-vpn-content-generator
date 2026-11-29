@@ -82,9 +82,25 @@
   .fp .pc{width:52px;text-align:right;font-variant-numeric:tabular-nums}
   .kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:11px;background:var(--panel2);color:var(--muted)}
   footer{padding:9px 16px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);background:var(--panel)}
-  footer a{color:var(--accent);text-decoration:none}
-  footer a:hover{text-decoration:underline}
   @media (max-width:900px){.wrap{grid-template-columns:1fr;height:auto}.left{border-right:none;border-bottom:1px solid var(--line)}.right{overflow:visible}}
+
+  .progress{height:8px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin:8px 0}
+  .progress .fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .18s linear}
+  .progress .fill.done{background:var(--ok)}
+  .statline{font-size:12px;color:var(--muted);margin:6px 0 0;display:flex;gap:16px;flex-wrap:wrap}
+  .statline b{color:var(--fg)}
+  .faction{display:flex;flex-direction:column;gap:6px;margin:6px 0 4px}
+  .faction .fb{display:grid;grid-template-columns:64px 1fr 40px;gap:10px;align-items:center;font-size:12px}
+  .faction .ft{height:8px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+  .faction .ff{height:100%;background:var(--accent);transition:width .5s ease}
+  .faction .ff.top{background:linear-gradient(90deg,var(--warn),var(--danger))}
+  .faction .nm.top{font-weight:700;color:var(--fg)}
+  .slider{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);margin:10px 0 14px}
+  .slider input[type=range]{flex:1;accent-color:var(--accent2)}
+  .slider b{color:var(--fg);font-variant-numeric:tabular-nums;min-width:22px;text-align:right}
+  .dropzone{outline:2px dashed var(--accent);outline-offset:-6px;background:var(--panel2)}
+  tbody tr.clickable{cursor:pointer}
+  tbody tr.clickable:hover{background:var(--panel2)}
 </style>
 </head>
 <body>
@@ -186,11 +202,14 @@
       </div>
 
       <div class="pane" id="pane-detect">
-        <div class="note" style="margin-bottom:10px">22 条特征加权计分，命中处高亮；下方给出<b>模板指纹</b>与<b>分段热力</b>。</div>
-        <textarea id="detectInput" style="height:150px" placeholder="粘贴待检测文本…"></textarea>
-        <div class="btns" style="margin:10px 0 16px">
+        <div class="note" style="margin-bottom:10px">22 条特征加权计分，命中处高亮；下方给出<b>模板指纹</b>、<b>派系判定</b>、<b>分段热力</b>。可直接把 .txt / .md 文件拖进来。</div>
+        <textarea id="detectInput" style="height:150px" placeholder="粘贴待检测文本，或把文件拖进来…"></textarea>
+        <div class="statline" id="stat"><span>字数 <b>0</b></span><span>行数 <b>0</b></span><span>段数 <b>0</b></span></div>
+        <div class="slider">判定阈值 <input type="range" id="thRange" min="30" max="80" step="1" value="55"><b id="thVal">55</b></div>
+        <div class="btns" style="margin:0 0 16px">
           <button class="primary" id="detectBtn">检测</button>
           <button id="detectCur">检测当前样本</button>
+          <button id="copyReport">复制报告</button>
           <button id="detectClear">清空</button>
         </div>
         <div id="detectOut"></div>
@@ -207,7 +226,8 @@
       </div>
 
       <div class="pane" id="pane-batch">
-        <div class="note" style="margin-bottom:10px">每批最多 300 条。分数越高越像模板产物。</div>
+        <div class="note" style="margin-bottom:10px">每批最多 300 条。点击任意行可加载到检测器；列头可排序。</div>
+        <div style="margin-bottom:8px"><select id="sortSel" style="width:auto"><option value="none">原始顺序</option><option value="desc">分数降序</option><option value="asc">分数升序</option></select></div>
         <div id="batchOut" class="note">先生成一批样本。</div>
       </div>
 
@@ -233,7 +253,7 @@
     </div>
   </main>
 </div>
-<footer>单文件 · 无外部依赖 · 数据不出本机（除 GitHub 只读请求） · <a href="./ANALYSIS.html">分析报告</a> · <a href="./TEMPLATE-SPEC.html">模板规格</a></footer>
+<footer>单文件 · 无外部依赖 · 数据不出本机（除 GitHub 只读请求）</footer>
 
 <script>
 (function(){
@@ -491,17 +511,49 @@ function animateDial(el,to,color){
   requestAnimationFrame(step);
 }
 
+
+/* ---------- 派系判定 ---------- */
+function faction(text,a){
+  function hit(id){ var it=a.items.filter(function(x){return x.id===id;})[0]; return it&&it.hit?1:0; }
+  var d = hit("audience")*6 + hit("absolute")*8 + (text.indexOf("误区")>=0?8:0) + (/部队|战友|党纪|纪律处分/.test(text)?10:0);
+  var c = hit("anon")*10 + ((text.match(/案例/g)||[]).length>=2?10:0) + (/从此|一步步|最终|沦为/.test(text)?6:0);
+  var l = hit("lawver")*12 + hit("article")*10 + hit("penalty")*8 + ((text.match(/第[一二三四五六七八九十百零]+条/g)||[]).length>=3?6:0);
+  var v = hit("channel")*12 + hit("nopath")*10 + (/申请|审批|流程|图书馆/.test(text)?6:0);
+  var list=[{id:"discipline",name:"纪律派",v:d},{id:"case",name:"案例派",v:c},{id:"law",name:"条文派",v:l},{id:"service",name:"服务派",v:v}];
+  var sorted=list.slice().sort(function(x,y){return y.v-x.v;});
+  var sum=list.reduce(function(t,x){return t+x.v;},0)||1;
+  return {list:list,top:sorted[0],conf:Math.round(sorted[0].v/sum*100)};
+}
+function renderFaction(text,a){
+  var f=faction(text,a);
+  if(!f.top.v){ return '<h3 style="font-size:13px;margin:18px 0 8px">派系判定</h3><div class="note">特征不足，无法归类。</div>'; }
+  var max=Math.max.apply(null,f.list.map(function(x){return x.v;}))||1;
+  var html='<h3 style="font-size:13px;margin:18px 0 8px">派系判定 · <span style="color:var(--warn)">'+f.top.name+'</span> <span class="note">（'+f.conf+'% 倾向）</span></h3>';
+  html+='<div class="faction">'+f.list.map(function(x){
+    var isTop=(x.id===f.top.id);
+    return '<div class="fb"><span class="nm'+(isTop?" top":"")+'">'+x.name+'</span>'+
+      '<span class="ft"><span class="ff'+(isTop?" top":"")+'" style="width:'+Math.round(x.v/max*100)+'%"></span></span>'+
+      '<span class="note" style="text-align:right">'+x.v+'</span></div>';
+  }).join("")+'</div>';
+  html+='<div class="note">纪律派＝用组织担保；案例派＝用他人命运担保；条文派＝用法条担保；服务派＝用流程担保。</div>';
+  return html;
+}
+
 function renderDetect(text){
   if(!text.trim()){ $("detectOut").innerHTML='<div class="note">没有内容。</div>'; return; }
+  lastText=text;
   var a=analyze(text);
-  var color=a.band==="high"?"var(--danger)":(a.band==="mid"?"var(--warn)":"var(--ok)");
-  var verdict=a.band==="high"?"高度疑似模板产物":(a.band==="mid"?"中度疑似":"暂不判定");
+  var band=a.score>=TH?"high":(a.score>=Math.round(TH*0.6)?"mid":"low");
+  var color=band==="high"?"var(--danger)":(band==="mid"?"var(--warn)":"var(--ok)");
+  var verdict=band==="high"?"高度疑似模板产物":(band==="mid"?"中度疑似":"暂不判定");
   var hitCount=a.items.filter(function(x){return x.hit;}).length;
 
   var html='<div class="score"><div class="dial" style="--p:0;--c:'+color+'"><span>0</span></div>'+
     '<div class="verdict"><b style="color:'+color+'">'+verdict+'</b><br>'+
     '命中 '+hitCount+' / '+a.items.length+' 条特征 · 权重合计 '+a.raw+'<br>'+
-    '<span class="note">≥55 高度 · 30—54 中度 · &lt;30 低</span></div></div>';
+    '<span class="note">当前阈值 '+TH+' · 低于 '+(Math.round(TH*0.6))+' 判低</span></div></div>';
+
+  html+=renderFaction(text,a);
 
   var fp=fingerprint(text);
   html+='<h3 style="font-size:13px;margin:18px 0 8px">模板指纹</h3>';
@@ -602,6 +654,8 @@ function runEval(){
 
 /* ---------- 状态 ---------- */
 var state={list:[],cur:null};
+var TH=55, lastText="", sortMode="none";
+try{ var saved=localStorage.getItem("avth"); if(saved){ TH=Math.max(30,Math.min(80,parseInt(saved,10)||55)); } }catch(e){}
 function render(list){
   state.list=list; state.cur=list[0];
   var a=list[0],chips=[];
@@ -623,19 +677,42 @@ function render(list){
 function renderBatchChunked(){
   var box=$("batchOut");
   if(state.list.length<2){ box.innerHTML="先生成一批样本（数量 > 1）。"; return; }
-  var rows=[],i=0,total=state.list.length;
-  box.innerHTML='<div class="note" id="bp">渲染中 0 / '+total+'</div><table><thead><tr><th>#</th><th>标题</th><th>变体</th><th>缺陷</th><th>分数</th></tr></thead><tbody id="bt"></tbody></table>';
+
+  var view=state.list.slice();
+  if(sortMode==="desc") view.sort(function(x,y){return analyze(y.title+"\n\n"+y.body).score-analyze(x.title+"\n\n"+x.body).score;});
+  if(sortMode==="asc") view.sort(function(x,y){return analyze(x.title+"\n\n"+x.body).score-analyze(y.title+"\n\n"+y.body).score;});
+
+  var total=view.length,i=0;
+  box.innerHTML='<div class="progress"><div class="fill" id="pf"></div></div>'+
+    '<div class="note" id="bp">渲染中 0 / '+total+'</div>'+
+    '<table><thead><tr><th>#</th><th>标题</th><th>变体</th><th>缺陷</th><th>分数</th></tr></thead><tbody id="bt"></tbody></table>';
+
   function step(){
-    var end=Math.min(i+15,total);
+    var end=Math.min(i+12,total);
     for(;i<end;i++){
-      var x=state.list[i],sc=analyze(x.title+"\n\n"+x.body).score;
+      var x=view[i],sc=analyze(x.title+"\n\n"+x.body).score;
       var tr=document.createElement("tr");
+      tr.className="clickable";
       tr.innerHTML='<td>'+i+'</td><td>'+esc(x.title).slice(0,28)+'</td><td>'+x.variant+'</td><td class="note">'+x.defects.map(function(d){return d.type;}).join(", ")+'</td><td>'+sc+'</td>';
+      (function(sample){
+        tr.onclick=function(){
+          $("detectInput").value=sample.title+"\n\n"+sample.body;
+          updateStat();
+          document.querySelectorAll(".tab").forEach(function(t){t.classList.remove("on");});
+          document.querySelectorAll(".pane").forEach(function(pn){pn.classList.remove("on");});
+          var tab=document.querySelector('.tab[data-pane="detect"]');
+          if(tab){ tab.classList.add("on"); }
+          $("pane-detect").classList.add("on");
+          renderDetect(sample.title+"\n\n"+sample.body);
+        };
+      })(x);
       $("bt").appendChild(tr);
     }
-    var p=$("bp"); if(p) p.textContent="渲染中 "+i+" / "+total;
+    var pf=$("pf"), pct=Math.round(i/total*100);
+    if(pf){ pf.style.width=pct+"%"; if(i>=total) pf.classList.add("done"); }
+    var bp=$("bp");
+    if(bp){ bp.textContent = i<total ? ("渲染中 "+i+" / "+total+" · "+pct+"%") : ("共 "+total+" 条 · 平均分 "+Math.round(view.reduce(function(t,x){return t+analyze(x.title+"\n\n"+x.body).score;},0)/total)); }
     if(i<total) setTimeout(step,0);
-    else if(p) p.textContent="共 "+total+" 条 · 平均分 "+Math.round(state.list.reduce(function(a,x){return a+analyze(x.title+"\n\n"+x.body).score;},0)/total);
   }
   setTimeout(step,0);
 }
@@ -692,12 +769,73 @@ $("copyCur").onclick=function(){
 /* 主题 */
 $("themeBtn").onclick=function(){ document.body.classList.toggle("light"); };
 
+/* 阈值滑块 */
+$("thRange").value=TH; $("thVal").textContent=TH;
+$("thRange").oninput=function(){
+  TH=parseInt(this.value,10); $("thVal").textContent=TH;
+  try{ localStorage.setItem("avth",String(TH)); }catch(e){}
+  if(lastText) renderDetect(lastText);
+};
+
+/* 排序 */
+$("sortSel").onchange=function(){ sortMode=this.value; renderBatchChunked(); };
+
+/* 统计 */
+function updateStat(){
+  var t=$("detectInput").value;
+  var chars=t.replace(/\s/g,"").length;
+  var lines=t?t.split("\n").length:0;
+  var paras=t?t.split(/\n{2,}/).filter(function(x){return x.trim();}).length:0;
+  var el=$("stat");
+  if(el) el.innerHTML='<span>字数 <b>'+chars+'</b></span><span>行数 <b>'+lines+'</b></span><span>段数 <b>'+paras+'</b></span>';
+}
+$("detectInput").addEventListener("input",updateStat);
+
+/* 拖放文件 */
+var ta=$("detectInput");
+["dragenter","dragover"].forEach(function(ev){
+  ta.addEventListener(ev,function(e){ e.preventDefault(); ta.classList.add("dropzone"); });
+});
+["dragleave","dragend"].forEach(function(ev){
+  ta.addEventListener(ev,function(){ ta.classList.remove("dropzone"); });
+});
+ta.addEventListener("drop",function(e){
+  e.preventDefault(); ta.classList.remove("dropzone");
+  var f=e.dataTransfer.files&&e.dataTransfer.files[0];
+  if(!f) return;
+  var r=new FileReader();
+  r.onload=function(){ ta.value=String(r.result); updateStat(); renderDetect(ta.value); };
+  r.readAsText(f,"utf-8");
+});
+
+/* 复制报告 */
+$("copyReport").onclick=function(){
+  var t=$("detectInput").value;
+  if(!t.trim()) return alert("没有内容");
+  var a=analyze(t), f=faction(t,a), fp=fingerprint(t);
+  var band=a.score>=TH?"高度疑似":(a.score>=Math.round(TH*0.6)?"中度疑似":"暂不判定");
+  var md="# 检测报告\n\n";
+  md+="- 分数："+a.score+" / 100（阈值 "+TH+"，判定："+band+"）\n";
+  md+="- 派系："+f.top.name+"（"+f.conf+"%）\n";
+  md+="- 命中："+a.items.filter(function(x){return x.hit;}).map(function(x){return x.name;}).join("、")+"\n";
+  md+="- 指纹："+(fp.length?fp.map(function(x){return x.id+" "+Math.round(x.sim*100)+"%";}).join("；"):"无")+"\n";
+  md+="- 字数："+t.replace(/\s/g,"").length+"\n";
+  navigator.clipboard.writeText(md).then(function(){
+    $("copyReport").textContent="已复制"; setTimeout(function(){ $("copyReport").textContent="复制报告"; },1200);
+  });
+};
+
 /* 快捷键 */
 document.addEventListener("keydown",function(e){
   var tag=(e.target.tagName||"").toLowerCase();
   if(tag==="input"||tag==="textarea"||tag==="select") return;
   if(e.key==="g"||e.key==="G"){ e.preventDefault(); $("genBtn").click(); }
   if(e.key==="d"||e.key==="D"){ e.preventDefault(); $("detectBtn").click(); }
+  if(e.key>="1"&&e.key<="6"){
+    var tabs=document.querySelectorAll(".tab");
+    var idx=parseInt(e.key,10)-1;
+    if(tabs[idx]){ e.preventDefault(); tabs[idx].click(); }
+  }
 });
 
 /* 网络 */
@@ -737,6 +875,8 @@ $("issueBtn").onclick=async function(){
   if(p.len) $("length").value=p.len;
   if(p.seed) $("genBtn").click();
 })();
+
+updateStat();
 
 window.__gen={build:build,analyze:analyze,fingerprint:fingerprint,heat:heat,runEval:runEval,renderDetect:renderDetect,EVAL_SET:EVAL_SET};
 })();
