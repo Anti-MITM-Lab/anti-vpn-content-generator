@@ -126,6 +126,12 @@ JSONL / CSV / Markdown，每条包含 `synthetic:true`、`seed`、`defects`，�
 - 不提供"如何降低检测分数"的修改建议；
 - 用途限定为：训练与评测检测器、文本与传播研究、教学演示。
 
+## 文档
+
+- [语料分析报告](ANALYSIS.md) — 22 篇同源文本的法律、逻辑、技术、常识分析（约 1,100 行，含 24 条发现）
+- [模板逆向规格书](TEMPLATE-SPEC.md) — 十个句式槽、七段结构、六个槽位、八条识别特征
+- [在线检测器](index.html)
+
 ## 相关
 
 - 语料分析报告（issue）：https://github.com/Anti-MITM-Lab/BBS/issues/1
