@@ -1,0 +1,7 @@
+title: 反翻墙通稿 · 语料生成器与检测器
+description: 基于 22 篇同源文本逆向的模板语料生成器与检测器
+markdown: kramdown
+kramdown:
+  smart_quotes: ["quot", "quot", "quot", "quot"]
+exclude:
+  - README.md
