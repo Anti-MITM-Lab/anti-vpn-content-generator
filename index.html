@@ -184,7 +184,7 @@
       </div>
 
       <div class="pane" id="pane-detect">
-        <div class="note" style="margin-bottom:10px">21 条特征加权计分，命中处高亮；下方给出<b>模板指纹</b>与<b>分段热力</b>。</div>
+        <div class="note" style="margin-bottom:10px">22 条特征加权计分，命中处高亮；下方给出<b>模板指纹</b>与<b>分段热力</b>。</div>
         <textarea id="detectInput" style="height:150px" placeholder="粘贴待检测文本…"></textarea>
         <div class="btns" style="margin:10px 0 16px">
           <button class="primary" id="detectBtn">检测</button>
@@ -218,7 +218,7 @@
         <h3 style="margin-top:0">这是什么</h3>
         <p class="note">把 17 篇同源文本逆向成一条文本生产函数：十个句式槽、七段结构、六个变量、十案例素材池。每次生成都是一次<b>模板演示</b>——证明这类文本可以在没有任何事实核查的情况下被批量产出。</p>
         <h3>检测器怎么算</h3>
-        <p class="note">21 条特征各有权重（4—12 分），命中累加后按下式归一到 100：<code>score = 100 × (1 − e^(−raw/12))</code>。该映射与文本长度无关，片段与整篇都可比较。默认 <b>≥55</b> 高度疑似、<b>30—54</b> 中度、<b>&lt;30</b> 低，实际阈值以「评测」页校准结果为准。</p>
+        <p class="note">22 条特征各有权重（4—12 分），命中累加后按下式归一到 100：<code>score = 100 × (1 − e^(−raw/12))</code>。该映射与文本长度无关，片段与整篇都可比较。默认 <b>≥55</b> 高度疑似、<b>30—54</b> 中度、<b>&lt;30</b> 低，实际阈值以「评测」页校准结果为准。</p>
         <h3>指纹与热力</h3>
         <p class="note">指纹：与 12 个已知版本的特征短语比对，给出“最像哪一篇”。热力：把命中权重按段落归集，看“哪一段最可疑”。</p>
         <h3>代理说明</h3>
@@ -392,6 +392,7 @@ var FEATURES=[
  {id:"brand",name:"品牌乱列",w:6,find:function(t){return findAll(/Chrome|无忧行|0penClaw|OpenClaw|FOXAE|迅游|快喵/g,t);}},
  {id:"monitor",name:"监控叙事",w:6,find:function(t){return findAll(/网络安全监测|完整记录|全程留痕|可追溯|识别和追溯|监测系统记录/g,t);}},
  {id:"counter",name:"计量通胀",w:6,find:function(t){return findAll(/使用多达\s*\d+\s*次|每次解锁[^。]{0,14}(都算|算一次)/g,t);}},
+ {id:"parataxis",name:"后果排比",w:6,find:function(t){ var m=t.match(/可能换来/g)||[]; if(m.length<2) return []; return findAll(/可能换来[^。\n]{0,24}/g,t); }},
  {id:"channel",name:"通道承诺",w:6,find:function(t){return findAll(/(已开通|均已开通|均可合规访问)[^。]{0,24}(通道|专线|数据库)/g,t);}},
  {id:"tabloid",name:"个案示众",w:6,find:function(t){ var head=(t.split("\n")[0]||""); if(!/(被开除|被刑拘|被处分|被查处|被通报)/.test(head)) return []; if(t.length<600) return []; return [{s:0,e:head.length,text:head}]; }}
 ];
@@ -423,7 +424,8 @@ var FINGERPRINTS=[
  {id:"A18",name:"伦教中学版",keys:["双一流教讯","伦教中学","高校教师，多次","被开除"]},
  {id:"A19",name:"重庆医药版",keys:["重庆市医药科技学校","歙县公安","免责声明"]},
  {id:"A20",name:"SCI科研帮版",keys:["SCI科研帮","成都教育发布","长春师范大学","安徽交通广播","亳州发布"]},
- {id:"A21",name:"陕农大版（南渡系）",keys:["五大致命风险","陕农大","科研专线","南渡印记","网络肉鸡"]}
+ {id:"A21",name:"陕农大版（南渡系）",keys:["五大致命风险","陕农大","科研专线","南渡印记","网络肉鸡"]},
+ {id:"A22",name:"开州发布版",keys:["法律之墙","开州发布","去园区的单程票","装了、用了","第一重"]}
 ];
 function fingerprint(text){
   var out=FINGERPRINTS.map(function(f){
