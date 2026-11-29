@@ -102,8 +102,13 @@
   tbody tr.clickable{cursor:pointer}
   tbody tr.clickable:hover{background:var(--panel2)}
 
-  /* span 默认是 inline，width/height 不生效——显式块级化 */
-  .bar .track,.bar .fill,.faction .ft,.faction .ff,.progress .fill{display:block}
+  /* span 默认是 inline，width/height 不生效——所有条形元素显式块级化 */
+  .bar .track,.bar .fill,
+  .faction .ft,.faction .ff,
+  .fp .tr,.fp .fl,
+  .progress .fill{display:block}
+  /* 兜底：任何带内联宽度的 span 都按块级处理 */
+  span[style*="width:"]{display:block}
 </style>
 </head>
 <body>
