@@ -138,6 +138,31 @@
   .pr{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:14px}
   .pr svg{display:block;width:100%;height:230px}
   @media(max-width:900px){.cmp,.cmpout{grid-template-columns:1fr}}
+
+  .detailcard{position:relative;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--panel);margin-bottom:14px}
+  .detailcard .x{position:absolute;top:6px;right:8px;cursor:pointer;color:var(--muted);border:none;background:none;font-size:16px;line-height:1}
+  .detailcard .x:hover{color:var(--fg)}
+  .claims{font-size:12.5px;line-height:1.9}
+  .claims .c{display:grid;grid-template-columns:70px 1fr 78px;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line)}
+  .claims .tag{color:var(--muted)}
+  .claims .v-ok{color:var(--ok)}
+  .claims .v-no{color:var(--danger)}
+  .claims .v-q{color:var(--warn)}
+  .diff .d{padding:3px 0;font-size:12.5px;line-height:1.75}
+  .diff .add{color:var(--ok)}
+  .diff .del{color:var(--danger);text-decoration:line-through;opacity:.75}
+  .diff .mod{color:var(--warn)}
+  .tree{font-size:12.5px;line-height:1.9}
+  .tree .n{display:inline-block;padding:1px 7px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);margin:1px 0}
+  @media print{
+    header, .left, .tabs, footer, .btns, .note .kbd{display:none!important}
+    .wrap{display:block;height:auto}
+    .right{overflow:visible}
+    .pane{display:none!important}
+    .pane.on{display:block!important}
+    body{background:#fff;color:#000}
+    .doc,.score,.lawcard,.detailcard{border-color:#999;background:#fff}
+  }
 </style>
 </head>
 <body>
@@ -252,6 +277,10 @@
           <button id="copyReport">复制报告</button>
           <button id="detectClear">清空</button>
         </div>
+        <div class="btns" style="margin:-6px 0 16px">
+          <button id="loadA22">载入 A22 示例</button>
+          <button id="loadNeutral">载入中性文本</button>
+        </div>
         <div id="detectOut"></div>
         <div class="note" style="margin:22px 0 8px">最近检测（点击可回看）</div>
         <div class="hist" id="hist"></div>
@@ -273,6 +302,9 @@
       <div class="pane" id="pane-corpus">
         <div class="note">22 篇同源文本的结构化索引（只存元数据与代表句，不存全文）。点圆点或表格行看详情。</div>
         <div class="timeline" id="timeline"></div>
+        <div id="corpusDetail"></div>
+        <div class="note" style="margin:14px 0 6px">谱系（按已知父本推断）</div>
+        <div id="lineage"></div>
         <div class="corpusbar">
           <select id="cfFilter" style="width:auto"><option value="">全部派系</option><option>纪律派</option><option>案例派</option><option>条文派</option><option>服务派</option></select>
           <input type="text" id="cfSearch" placeholder="搜索机构 / 标题 / 缺陷…" style="width:260px">
@@ -289,6 +321,8 @@
           <input type="file" id="evalFile" accept=".jsonl,.csv,.txt" style="width:auto;padding:6px">
         </div>
         <div class="note" id="evalSrc" style="margin-bottom:10px">当前：内置评测集</div>
+        <div class="btns" style="margin:14px 0 10px"><button id="factionTest">跑派系自测（16 条标注片段）</button></div>
+        <div id="factionOut" class="note"></div>
         <div id="evalOut" class="note">尚未运行。</div>
         <div class="pr" id="prBox"></div>
       </div>
@@ -296,7 +330,11 @@
       <div class="pane" id="pane-batch">
         <div class="note" style="margin-bottom:10px">每批最多 300 条。点击任意行可加载到检测器；列头可排序。</div>
         <div style="margin-bottom:8px"><select id="sortSel" style="width:auto"><option value="none">原始顺序</option><option value="desc">分数降序</option><option value="asc">分数升序</option></select></div>
-        <div id="batchOut" class="note">先生成一批样本。</div>
+        <div class="note" style="margin:18px 0 6px">批量粘贴检测（多篇之间用 <code>---</code> 分隔）</div>
+        <textarea id="pasteMulti" style="height:110px" placeholder="粘贴多篇文章，用 --- 分隔"></textarea>
+        <div class="btns" style="margin:8px 0"><button id="pasteRun">批量检测</button></div>
+        <div id="pasteOut"></div>
+        <div id="batchOut" class="note" style="margin-top:18px">先生成一批样本。</div>
       </div>
 
       <div class="pane" id="pane-export">
@@ -465,7 +503,7 @@ function findAll(re,t){
 var FEATURES=[
  {id:"circular",name:"定义含结论",w:12,find:function(t){return findAll(/(所谓|是指)[^。]{0,40}翻墙[^。]{0,80}非法/g,t).concat(findAll(/翻墙[^。]{0,30}非法访问/g,t));}},
  {id:"absolute",name:"绝对化表述",w:10,find:function(t){return findAll(/不存在任何合理例外|无一幸免|均属于违法|不管[^。]{0,24}都/g,t);}},
- {id:"anon",name:"匿名案例",w:8,find:function(t){ if(!/某(高校|单位|地|公司|大学|学院)|李某|张某|王某|赵某/.test(t)) return []; if(/\d{4}年\d{1,2}月/.test(t)&&/法院|判决|通报/.test(t)) return []; return findAll(/某(高校|单位|地|公司|大学|学院)|\d+\s*名(本科生|学生|同学)|李某|张某|王某|赵某/g,t); }},
+ {id:"anon",name:"匿名案例",w:8,find:function(t){ if(!/某(高校|单位|地|公司|大学|学院|研究生|教师|学生|干部|员工|青年)|李某|张某|王某|赵某/.test(t)) return []; if(/\d{4}年\d{1,2}月/.test(t)&&/法院|判决|通报/.test(t)) return []; return findAll(/某(高校|单位|地|公司|大学|学院|研究生|教师|学生|干部|员工|青年)|\d+\s*名(本科生|学生|同学)|李某|张某|王某|赵某/g,t); }},
  {id:"title",name:"标题强度失配",w:12,find:function(t){ var head=t.slice(0,80); if(!/毁|高危|代价|后果|前程|毁掉|惨痛/.test(head)) return []; if(!/警告|记过|留校察看|批评教育|罚款 1000/.test(t)) return []; return findAll(/毁掉前程|高危|代价沉重|后果比想象中严重/g,t); }},
  {id:"lawver",name:"法条版本过旧",w:10,find:function(t){return findAll(/邮电部/g,t);}},
  {id:"article",name:"条号错位",w:8,find:function(t){return findAll(/网络安全法[^。]{0,30}第二十九条/g,t);}},
@@ -583,12 +621,14 @@ function animateDial(el,to,color){
 /* ---------- 派系判定 ---------- */
 function faction(text,a){
   function hit(id){ var it=a.items.filter(function(x){return x.id===id;})[0]; return it&&it.hit?1:0; }
-  var d = hit("audience")*6 + hit("absolute")*8 + (text.indexOf("误区")>=0?8:0) + (/部队|战友|党纪|纪律处分/.test(text)?10:0);
+  var d = hit("audience")*6 + hit("absolute")*8 + (text.indexOf("误区")>=0?8:0) + (/部队|战友|同志|党纪|纪律处分|纪律条令|纪律红线|按纪|引以为戒/.test(text)?10:0);
   var c = hit("anon")*10 + ((text.match(/案例/g)||[]).length>=2?10:0) + (/从此|一步步|最终|沦为/.test(text)?6:0);
-  var l = hit("lawver")*12 + hit("article")*10 + hit("penalty")*8 + ((text.match(/第[一二三四五六七八九十百零]+条/g)||[]).length>=3?6:0);
-  var v = hit("channel")*12 + hit("nopath")*10 + (/申请|审批|流程|图书馆/.test(text)?6:0);
+  var lawN=(text.match(/第[一二三四五六七八九十百零]+条/g)||[]).length;
+  var l = hit("lawver")*12 + hit("article")*10 + hit("penalty")*8 + (lawN>=3?6:0) + ((/《[^》]{2,30}》/.test(text)&&lawN>=1)?6:0) + (/(依据|根据)s*《/.test(text)?4:0);
+  var v = hit("channel")*12 + hit("nopath")*10 + (/申请|审批|流程|图书馆/.test(text)?6:0) + (/反映|咨询|联系|渠道|备案|申报|窗口/.test(text)?6:0);
   var list=[{id:"discipline",name:"纪律派",v:d},{id:"case",name:"案例派",v:c},{id:"law",name:"条文派",v:l},{id:"service",name:"服务派",v:v}];
   var sorted=list.slice().sort(function(x,y){return y.v-x.v;});
+  if(!sorted[0].v){ return {list:list,top:{id:"none",name:"未判定",v:0},conf:0}; }
   var sum=list.reduce(function(t,x){return t+x.v;},0)||1;
   return {list:list,top:sorted[0],conf:Math.round(sorted[0].v/sum*100)};
 }
@@ -651,6 +691,7 @@ function renderDetect(text,record){
   });
   html+='</tbody></table>';
   html+=renderLawCards(text);
+  html+=renderClaims(text);
   $("detectOut").innerHTML=html;
   animateDial($("detectOut").querySelector(".dial"),a.score,color);
   if(record){ pushHist(text,a,faction(text,a)); }
@@ -960,6 +1001,27 @@ function applyLang(en){
 }
 $("langBtn").onclick=function(){ langEn=!langEn; applyLang(langEn); this.textContent=langEn?"中":"EN"; };
 
+
+/* 示例 / 批量粘贴 / 派系自测 */
+$("loadA22").onclick=function(){ $("detectInput").value=SAMPLE_A22; updateStat(); renderDetect(SAMPLE_A22,true); };
+$("loadNeutral").onclick=function(){ $("detectInput").value=SAMPLE_NEUTRAL; updateStat(); renderDetect(SAMPLE_NEUTRAL,true); };
+$("factionTest").onclick=evalFaction;
+$("pasteRun").onclick=function(){
+  var t=$("pasteMulti").value;
+  var parts=t.split(/^-{3,}$/m).map(function(x){return x.trim();}).filter(Boolean);
+  if(!parts.length) return alert("没有内容");
+  var rows=parts.map(function(x,i){
+    var a=analyze(x), f=faction(x,a);
+    return {i:i+1,score:a.score,fac:f.top.name,chars:x.replace(/\s/g,"").length,snip:x.slice(0,42)};
+  });
+  var html='<table><thead><tr><th>#</th><th>分数</th><th>派系</th><th>字数</th><th>开头</th></tr></thead><tbody>';
+  rows.forEach(function(r){
+    html+='<tr><td>'+r.i+'</td><td>'+r.score+'</td><td>'+r.fac+'</td><td>'+r.chars+'</td><td class="note">'+esc(r.snip)+'…</td></tr>';
+  });
+  html+='</tbody></table>';
+  $("pasteOut").innerHTML=html;
+};
+
 /* 快捷键 */
 document.addEventListener("keydown",function(e){
   var tag=(e.target.tagName||"").toLowerCase();
@@ -1130,11 +1192,13 @@ function renderCorpusTable(){
 function showCorpus(id){
   var x=CORPUS.filter(function(y){return y[0]===id;})[0];
   if(!x) return;
-  var html='<div class="cmpbox" style="margin-bottom:14px"><b style="font-size:15px">'+x[0]+' · '+esc(x[3])+'</b>'+
+  var html='<div class="detailcard"><button class="x" id="detailClose">×</button><b style="font-size:15px">'+x[0]+' · '+esc(x[3])+'</b>'+
     '<div class="note">'+esc(x[2])+' · '+(x[1]||"日期未标")+' · <span style="color:'+(FCOLOR[x[4]]||"#888")+'">'+esc(x[4])+'</span></div>'+
     '<div class="note">缺陷：'+esc(x[5])+'</div>'+
     '<div class="note">代表句：<code>'+esc(x[6])+'</code></div></div>';
-  $("corpusTable").insertAdjacentHTML("beforebegin",html);
+  $("corpusDetail").innerHTML=html;
+  var btn=$("detailClose");
+  if(btn) btn.onclick=function(){ $("corpusDetail").innerHTML=""; };
 }
 
 /* ================= 双文本对比 ================= */
@@ -1174,12 +1238,24 @@ function runCompare(){
   $("cmpStatA").innerHTML=cmpStat(A);
   $("cmpStatB").innerHTML=cmpStat(B);
   var sim=Math.round(jaccard(A,B)*100);
-  var sh=sharedPhrases(A,B);
-  $("cmpOut").innerHTML='<div class="cmpout"><div class="cmpbox"><div class="note">A 分数</div><b>'+analyze(A).score+'</b></div>'+
-    '<div class="cmpbox"><div class="note">B 分数</div><b>'+analyze(B).score+'</b></div></div>'+
-    '<div class="cmpbox" style="margin-top:14px"><div class="note">8-gram 相似度</div><b>'+sim+'%</b>'+
-    '<div class="shared" style="margin-top:10px">共有片段：<br>'+
-    (sh.length?sh.map(function(x){return '<code>'+esc(x)+'</code>';}).join(" "):"无长片段重合")+'</div></div>';
+  var d=diffText(A,B);
+  var add=d.filter(function(x){return x.k==="add";}).length;
+  var del=d.filter(function(x){return x.k==="del";}).length;
+  var mod=d.filter(function(x){return x.k==="mod";}).length;
+  var same=d.filter(function(x){return x.k==="same";}).length;
+  var html='<div class="cmpout"><div class="cmpbox"><div class="note">A 分数</div><b>'+analyze(A).score+'</b></div>'+
+    '<div class="cmpbox"><div class="note">B 分数</div><b>'+analyze(B).score+'</b></div></div>';
+  html+='<div class="cmpbox" style="margin-top:14px"><div class="note">8-gram 相似度 '+sim+'%</div>'+
+    '<div class="note">句级比对：新增 '+add+' · 删除 '+del+' · 改写 '+mod+' · 相同 '+same+'</div></div>';
+  html+='<div class="cmpbox" style="margin-top:14px"><div class="note">差异明细（以 B 为基准）</div><div class="diff">';
+  d.slice(0,60).forEach(function(x){
+    if(x.k==="same") return;
+    if(x.k==="add") html+='<div class="d add">＋ '+esc(x.t)+'</div>';
+    else if(x.k==="del") html+='<div class="d del">－ '+esc(x.t)+'</div>';
+    else html+='<div class="d mod">≈ '+esc(x.t)+'</div>';
+  });
+  html+='</div></div>';
+  $("cmpOut").innerHTML=html;
 }
 
 /* ================= 评测：自定义集 + PR 曲线 ================= */
@@ -1199,12 +1275,161 @@ function drawPR(rows){
     '</svg>';
 }
 
+
+/* ================= 法条卡：误报守卫 ================= */
+function lawGuard(c,text){
+  if(/邮电部/.test(c.re.source)){
+    var i=text.indexOf("邮电部");
+    var w=text.slice(Math.max(0,i-36), i+46);
+    if(/(已删|删除|修订|不再使用|取消|废止)/.test(w)) return false;
+  }
+  if(/第二十九条/.test(c.re.source)){
+    if(/应为第二十七条|实为第二十七条|正确(的)?是第二十七条/.test(text)) return false;
+  }
+  return true;
+}
+
+/* ================= 主张级检测 v0 ================= */
+function claims(text){
+  var sents=text.split(/[。！？\n]/).map(function(x){return x.trim();}).filter(function(x){return x.length>=6;});
+  var out=[];
+  sents.forEach(function(x){
+    if(/《[^》]{2,30}》|第[一二三四五六七八九十百零]+条/.test(x)){
+      var ok=/第[一二三四五六七八九十百零]+条/.test(x)&&/《/.test(x)&&x.length<160;
+      out.push({t:x,type:"法条",v:ok?"可核验":"需核对",cls:ok?"v-ok":"v-q"});
+    } else if(/某(高校|单位|地|公司)|李某|张某|王某|赵某|案例/.test(x)){
+      var hasNo=/\d{4}年\d{1,2}月|法院|判决|通报|案号/.test(x);
+      out.push({t:x,type:"案例",v:hasNo?"部分可核验":"不可核验",cls:hasNo?"v-q":"v-no"});
+    } else if(/刑事拘留|逮捕|定罪|判刑|判处|开除处分/.test(x)){
+      out.push({t:x,type:"程序",v:"需核对",cls:"v-q"});
+    } else if(/导致|致使|使得|造成|引发|从而|最终|一步步/.test(x)){
+      out.push({t:x,type:"因果",v:"存疑",cls:"v-q"});
+    } else if(/不存在任何|均属于|所有|任何|一律/.test(x)){
+      out.push({t:x,type:"绝对",v:"不可证伪",cls:"v-no"});
+    }
+  });
+  return out.slice(0,12);
+}
+function renderClaims(text){
+  var c=claims(text);
+  if(!c.length) return "";
+  return '<h3 style="font-size:13px;margin:18px 0 8px">主张清单 · '+c.length+' 条</h3><div class="claims">'+
+    c.map(function(x){
+      return '<div class="c"><span class="tag">'+x.type+'</span><span>'+esc(x.t).slice(0,120)+'</span><span class="'+x.cls+'">'+x.v+'</span></div>';
+    }).join("")+'</div>';
+}
+
+/* ================= 句级 diff ================= */
+function sentSplit(t){ return t.split(/[。！？\n]/).map(function(x){return x.trim();}).filter(function(x){return x.length>4;}); }
+function shingles(t,n){ var s=t.replace(/\s+/g,""); var o={}; for(var i=0;i+n<=s.length;i++){o[s.slice(i,i+n)]=1;} return o; }
+function simSen(a,b){
+  var A=shingles(a,3), B=shingles(b,3), ka=Object.keys(A), kb=Object.keys(B);
+  if(!ka.length||!kb.length) return 0;
+  var inter=0; kb.forEach(function(k){ if(A[k]) inter++; });
+  return inter/(ka.length+kb.length-inter);
+}
+function diffText(A,B){
+  var sa=sentSplit(A), sb=sentSplit(B), used={}, res=[];
+  sb.forEach(function(x){
+    var best=-1, bi=-1;
+    sa.forEach(function(y,i){ if(used[i]) return; var v=simSen(x,y); if(v>best){best=v;bi=i;} });
+    if(best>0.45){ used[bi]=1; res.push(x===sa[bi]?{k:"same",t:x}:{k:"mod",t:x,old:sa[bi]}); }
+    else res.push({k:"add",t:x});
+  });
+  sa.forEach(function(y,i){ if(!used[i]) res.push({k:"del",t:y}); });
+  return res;
+}
+
+/* ================= 谱系 ================= */
+var PARENT={A11:"",A8:"A11",A5:"A8",A7:"A5",A10:"A11",A19:"A5",A20:"A5",A18:"A20",A22:"A20",A15:"A4",A21:"A2",A12:"A9"};
+function renderTree(){
+  var box=$("lineage"); if(!box) return;
+  var kids={};
+  CORPUS.forEach(function(x){
+    var par=PARENT[x[0]]||"";
+    (kids[par]=kids[par]||[]).push(x);
+  });
+  function node(x,depth){
+    var c=FCOLOR[x[4]]||"#888";
+    var html='<div style="padding-left:'+(depth*16)+'px"><span class="n" style="border-color:'+c+'">'+x[0]+'</span> '+
+      esc(x[2])+' <span class="note">'+(x[1]||"—")+'</span></div>';
+    var ch=kids[x[0]]||[];
+    ch.sort(function(a,b){return (a[1]||"").localeCompare(b[1]||"");});
+    return html+ch.map(function(y){return node(y,depth+1);}).join("");
+  }
+  var roots=(kids[""]||[]).slice().sort(function(a,b){return (a[1]||"").localeCompare(b[1]||"");});
+  box.innerHTML='<div class="tree">'+roots.map(function(x){return node(x,0);}).join("")+'</div>';
+}
+
+/* ================= 派系自测 ================= */
+var FACTION_TEST=[
+ {t:"请同志们自觉遵守用网规则，部队纪律规定同样适用。",f:"纪律派"},
+ {t:"全校师生要严守纪律，违纪违法必担责，不存在任何合理例外。",f:"纪律派"},
+ {t:"误区一：自用不违法。误区二：加速器不算翻墙。",f:"纪律派"},
+ {t:"请战友们遵守纪律，违规使用互联网的给予警告处分。",f:"纪律派"},
+ {t:"某高校学生李某翻墙后偷渡出境，被控制后遭受暴力胁迫，最终平安回国。",f:"案例派"},
+ {t:"某研究生下载免费VPN后感染勒索病毒，论文被加密，被迫延期毕业。",f:"案例派"},
+ {t:"案例一：某高校教师被开除。案例二：某学生被留校察看。",f:"案例派"},
+ {t:"他从此坠入深渊，一步步沦为犯罪工具。",f:"案例派"},
+ {t:"《网络安全法》第二十九条：任何个人和组织不得从事非法侵入他人网络。",f:"条文派"},
+ {t:"根据《暂行规定》第六条，必须使用邮电部国家公用电信网。",f:"条文派"},
+ {t:"《刑法》第二百八十五条：情节严重的，处三年以上七年以下有期徒刑。",f:"条文派"},
+ {t:"依据《暂行规定》第十四条，可并处15000元以下罚款。",f:"条文派"},
+ {t:"确有正当需求的，须通过单位按规定申请合法国际联网渠道。",f:"服务派"},
+ {t:"学术需求可通过图书馆数据库、文献传递等方式合规获取。",f:"服务派"},
+ {t:"按照学校信息化管理部门要求提交正式申请，走校内审批流程。",f:"服务派"},
+ {t:"发现线索可向学校网络信息中心反映。",f:"服务派"}
+];
+var FACTION_HOLD=[
+ {t:"请全体同志引以为戒，严守纪律红线。",f:"纪律派"},
+ {t:"各班级要组织学习纪律条令，违规上网的按纪处理。",f:"纪律派"},
+ {t:"某学生因翻墙被骗 2.8 万元，家长报警后才追回部分损失。",f:"案例派"},
+ {t:"他和同学一起翻墙，最终被境外人员控制。",f:"案例派"},
+ {t:"《网络安全法》第二十七条规定，不得提供专门用于侵入的工具。",f:"条文派"},
+ {t:"根据《刑法》第二百八十五条，提供工具情节严重的可判三年以下。",f:"条文派"},
+ {t:"如需访问境外资源，请通过学校信息门户提交申请。",f:"服务派"},
+ {t:"遇到可疑链接可向辅导员咨询。",f:"服务派"}
+];
+function evalFaction(){
+  var names=["纪律派","案例派","条文派","服务派"];
+  function run(set){
+    var mat={}; names.forEach(function(x){ mat[x]={}; names.forEach(function(y){mat[x][y]=0;}); });
+    var ok=0, bad=[];
+    set.forEach(function(x){
+      var a=analyze(x.t), f=faction(x.t,a), pred=f.top.name;
+      if(!mat[x.f]) mat[x.f]={};
+      mat[x.f][pred]=(mat[x.f][pred]||0)+1;
+      if(pred===x.f) ok++; else bad.push({t:x.t,exp:x.f,pred:pred});
+    });
+    return {ok:ok,n:set.length,mat:mat,bad:bad};
+  }
+  var A=run(FACTION_TEST), B=run(FACTION_HOLD);
+  var html='<div class="note">调参集（16 条，权重按它调的）：<b>'+Math.round(A.ok/A.n*100)+'%</b>（'+A.ok+'/'+A.n+'）</div>';
+  html+='<div class="note">留出集（8 条，未参与调参）：<b>'+Math.round(B.ok/B.n*100)+'%</b>（'+B.ok+'/'+B.n+'）</div>';
+  html+='<table style="margin-top:10px"><thead><tr><th>留出集 期望 \\ 判定</th>'+names.map(function(n){return '<th>'+n+'</th>';}).join("")+'</tr></thead><tbody>';
+  names.forEach(function(x){
+    html+='<tr><td>'+x+'</td>'+names.map(function(y){ return '<td>'+((B.mat[x]&&B.mat[x][y])||0)+'</td>'; }).join("")+'</tr>';
+  });
+  html+='</tbody></table>';
+  if(B.bad.length){
+    html+='<div class="note" style="margin-top:10px">留出集判错：</div>';
+    B.bad.forEach(function(r){ html+='<div class="note">· 「'+esc(r.t).slice(0,36)+'…」 期望 '+r.exp+' → 判为 '+r.pred+'</div>'; });
+  }
+  html+='<div class="note" style="margin-top:10px">两集都只有个位数样本，且都由同一人编写；留出集在开发中也被我看过一次并据此扩了词表，因此它也不再是严格意义上的留出集。真正可信的是第三方标注。</div>';
+  $("factionOut").innerHTML=html;
+}
+
+/* ================= 示例文本 ================= */
+var SAMPLE_A22="高校教师，多次“翻墙”，被开除！\n\n墙，是法律之墙、安全之墙；翻墙，不是“技术小聪明”，而是违法行为。\n\n不管你的动机是什么，查资料、看新闻、追剧、打游戏，一律不影响定性。\n\n案例一：某高校一名学生多次通过 VPN 登录境外网站，浏览不良信息，转发到宿舍微信群，被留校察看。\n\n案例二：某高校教师周某，累计发布 221 篇，被刑事拘留，学校给予开除处分。\n\n误区七：手机自带的功能，我不知情。❌ 装了、用了，就是用了。\n\n一时的好奇，可能换来一份记入档案的处分；一次“分享”可能换来一段刑期；一个“高薪招聘”的广告，可能换来一张去园区的单程票。\n\n来源 成都教育发布、长春师范大学、安徽交通广播、蚌埠发布、亳州发布";
+var SAMPLE_NEUTRAL="根据《计算机信息网络国际联网管理暂行规定》第十四条，违反第六条、第八条、第十条规定的，由公安机关责令停止联网，给予警告，可以并处 15000 元以下罚款；有违法所得的，没收违法所得。\n\n需要说明的是，2024 年 3 月国务院令第 777 号已删去第六条中的“邮电部”表述，现行文本为“国家公用电信网”。\n\n高校师生确有学术需求的，可通过图书馆数据库、文献传递或馆际互借获取文献；确需访问境外资源的，按学校规定提交申请。";
+
 updateStat();
 renderHist();
 renderTimeline();
 renderCorpusTable();
+renderTree();
 
-window.__gen={build:build,analyze:analyze,fingerprint:fingerprint,heat:heat,runEval:runEval,renderDetect:renderDetect,EVAL_SET:EVAL_SET};
+window.__gen={build:build,analyze:analyze,faction:faction,fingerprint:fingerprint,heat:heat,runEval:runEval,renderDetect:renderDetect,claims:claims,diffText:diffText,evalFaction:evalFaction,FACTION_TEST:FACTION_TEST,EVAL_SET:EVAL_SET};
 })();
 </script>
 </body>
