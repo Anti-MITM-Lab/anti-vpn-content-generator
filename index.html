@@ -163,6 +163,28 @@
     body{background:#fff;color:#000}
     .doc,.score,.lawcard,.detailcard{border-color:#999;background:#fff}
   }
+
+  .chipbtn{background:var(--panel2);border:1px solid var(--line);color:var(--muted);padding:5px 12px;border-radius:99px;cursor:pointer;font-size:12px}
+  .chipbtn.on{color:var(--fg);border-color:var(--accent);background:transparent}
+  .kcard{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0;background:var(--panel)}
+  .khead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .ktag{font-size:11px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+  .ktag.t-网络{color:#7aa2ff;border-color:#7aa2ff}
+  .ktag.t-软工{color:#4ade80;border-color:#4ade80}
+  .ktag.t-法律{color:#ffb454;border-color:#ffb454}
+  .kquote{border-left:3px solid var(--markb);background:var(--mark);padding:8px 12px;border-radius:0 8px 8px 0;font-size:12.5px;line-height:1.8;margin:8px 0}
+  .kquote .src{color:var(--muted);font-size:11.5px}
+  .krow{display:grid;grid-template-columns:78px 1fr;gap:6px 10px;font-size:12.5px;line-height:1.8;margin-top:6px}
+  .krow .kk{color:var(--muted)}
+  .krule{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--warn)}
+  .q{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:10px 0;background:var(--panel)}
+  .q .stem{font-size:13.5px;margin-bottom:10px}
+  .q .opt{padding:7px 10px;border:1px solid var(--line);border-radius:8px;margin:6px 0;cursor:pointer;font-size:12.5px}
+  .q .opt:hover{background:var(--panel2)}
+  .q .opt.right{border-color:var(--ok);color:var(--ok)}
+  .q .opt.wrong{border-color:var(--danger);color:var(--danger)}
+  .q .exp{font-size:12px;color:var(--muted);margin-top:8px;display:none}
+  .q.done .exp{display:block}
 </style>
 </head>
 <body>
@@ -257,6 +279,7 @@
       <div class="tab" data-pane="eval">评测</div>
       <div class="tab" data-pane="batch">批量</div>
       <div class="tab" data-pane="export">导出</div>
+      <div class="tab" data-pane="know">常识课</div>
       <div class="tab" data-pane="about">说明</div>
     </div>
     <div class="panes">
@@ -340,6 +363,20 @@
       <div class="pane" id="pane-export">
         <div class="note" style="margin-bottom:12px">导出含 <code>synthetic:true</code> 与 <code>defects</code> 标注，可直接作训练集。</div>
         <pre class="doc" id="exportPreview">尚未生成。</pre>
+      </div>
+
+      <div class="pane" id="pane-know">
+        <div class="note" style="margin-bottom:12px">每条常识都对应原文里的一句话：先看它怎么说，再看常识怎么判。共 <b>18</b> 条。</div>
+        <div class="corpusbar">
+          <button class="chipbtn on" data-cat="">全部</button>
+          <button class="chipbtn" data-cat="网络">网络</button>
+          <button class="chipbtn" data-cat="软工">软工</button>
+          <button class="chipbtn" data-cat="法律">法律</button>
+          <input id="knowSearch" placeholder="搜索关键词…" style="width:220px">
+        </div>
+        <div id="knowList"></div>
+        <h3 style="margin:26px 0 10px">小测 · 5 题</h3>
+        <div id="quiz"></div>
       </div>
 
       <div class="pane" id="pane-about">
@@ -1022,6 +1059,15 @@ $("pasteRun").onclick=function(){
   $("pasteOut").innerHTML=html;
 };
 
+/* 常识课筛选 */
+Array.prototype.forEach.call(document.querySelectorAll(".chipbtn"),function(b){
+  b.onclick=function(){
+    Array.prototype.forEach.call(document.querySelectorAll(".chipbtn"),function(x){x.classList.remove("on");});
+    b.classList.add("on"); renderKnow();
+  };
+});
+$("knowSearch").addEventListener("input",renderKnow);
+
 /* 快捷键 */
 document.addEventListener("keydown",function(e){
   var tag=(e.target.tagName||"").toLowerCase();
@@ -1423,11 +1469,84 @@ function evalFaction(){
 var SAMPLE_A22="高校教师，多次“翻墙”，被开除！\n\n墙，是法律之墙、安全之墙；翻墙，不是“技术小聪明”，而是违法行为。\n\n不管你的动机是什么，查资料、看新闻、追剧、打游戏，一律不影响定性。\n\n案例一：某高校一名学生多次通过 VPN 登录境外网站，浏览不良信息，转发到宿舍微信群，被留校察看。\n\n案例二：某高校教师周某，累计发布 221 篇，被刑事拘留，学校给予开除处分。\n\n误区七：手机自带的功能，我不知情。❌ 装了、用了，就是用了。\n\n一时的好奇，可能换来一份记入档案的处分；一次“分享”可能换来一段刑期；一个“高薪招聘”的广告，可能换来一张去园区的单程票。\n\n来源 成都教育发布、长春师范大学、安徽交通广播、蚌埠发布、亳州发布";
 var SAMPLE_NEUTRAL="根据《计算机信息网络国际联网管理暂行规定》第十四条，违反第六条、第八条、第十条规定的，由公安机关责令停止联网，给予警告，可以并处 15000 元以下罚款；有违法所得的，没收违法所得。\n\n需要说明的是，2024 年 3 月国务院令第 777 号已删去第六条中的“邮电部”表述，现行文本为“国家公用电信网”。\n\n高校师生确有学术需求的，可通过图书馆数据库、文献传递或馆际互借获取文献；确需访问境外资源的，按学校规定提交申请。";
 
+
+/* ================= 常识课 ================= */
+var KNOW=[
+ {cat:"网络",title:"“跨过三大运营商”在技术上不成立",q:"跨过我国三大运营商（电信、移动、联通）联网，擅自使用非法信道进行国际联网玩游戏",src:"A4 / A15",myth:"VPN 绕开了运营商",truth:"隧道跑在同一条光纤、同一个基站上，只是把载荷加密封装。被绕开的是国际出入口的审查节点，不是运营商。",rule:"看一层：数据包仍在同一条链路上，运营商是必经路径。"},
+ {cat:"网络",title:"“完整记录”在加密面前要打折",q:"所有操作痕迹都会被网络监管系统完整记录",src:"A5 / A11",myth:"中间能看到你浏览了什么",truth:"TLS 之后，中间节点只能看到 IP、SNI（还可能被 ECH 隐藏）与包长/时序。全量内容留存是 EB 级，工程上不可行。",rule:"加密之下，中间人看不到内容——这不是立场，是密码学。"},
+ {cat:"网络",title:"改 DNS 不会让校园网“罢工”",q:"很多“翻墙”软件会私自篡改 DNS……校园网跟着“罢工”",src:"A3",myth:"改 DNS 能影响整个校园网",truth:"DNS 是客户端或本地网络的解析配置。改它只影响这台机器的域名解析，碰不到校园网的递归/权威服务器。",rule:"客户端配置改不动基础设施。"},
+ {cat:"网络",title:"“不存在查不到的工具”是过度承诺",q:"不存在“不会被发现”的翻墙工具",src:"A3",myth:"识别是全知的",truth:"DPI 是基于端口、载荷特征、统计特征的分类器，必然有误报（企业 VPN、跨境专线、云服务都会被误判）。混淆协议就是专门用来对抗它的。",rule:"识别与规避是持续的军备竞赛，不是单向的全知。"},
+ {cat:"网络",title:"国际漫游不是“自建信道”",q:"在境内使用境外 SIM 卡、漫游服务访问受限网站……本质上仍属非法联网",src:"A5",myth:"流量不经过国内网关就是违法",truth:"漫游时数据经 GTP 隧道回到归属地运营商，出口在境外——但这是运营商之间的合法协议，用户没有“建立”任何信道。",rule:"合法电信业务 ≠ 个人自建信道。"},
+ {cat:"网络",title:"“一次解锁算一次翻墙”是计量游戏",q:"一周内使用多达 487 次……每次解锁手机或者电脑上网，可能都算一次“翻墙”",src:"A14",myth:"次数就是危害程度",truth:"常开 VPN 会在网络切换、休眠唤醒时重建隧道，产生连接记录；但“解锁屏幕”本身不产生跨境连接。",rule:"计量单位决定罪感强度：单位越小，数字越大。"},
+
+ {cat:"软工",title:"供应链风险在“来源”，不在“功能”",q:"市面上流传的免费“翻墙”工具大多来路不明，普遍捆绑木马、后门程序",src:"A3",myth:"凡是这类软件都带毒",truth:"风险取决于来源与可审计性。开源客户端（v2ray、sing-box 等）代码公开可审；闭源商业客户端风险更高，但那是“来源”问题。",rule:"判断软件看来源、签名、权限，而不是看它“能干什么”。"},
+ {cat:"软工",title:"依赖清单错了，等于没有清单",q:"不得下载 YouTube、Chrome、Facebook、推特等软件，以及 0penClaw、无忧行等 APP",src:"A5 / A14",myth:"列得越多越安全",truth:"Chrome 是浏览器、0penClaw 是开源游戏引擎、无忧行是中国移动的官方 App——把它们同时列为“翻墙工具”，说明这份清单没核对过。",rule:"清单不核对，等于没有清单。"},
+ {cat:"软工",title:"“三审三校”不等于验证",q:"（正文与上一篇逐字相同，仅换报头）",src:"A10 / A12",myth:"有签名就有人看过",truth:"署名是流程的装饰。没有可复现的检查项（查版本、查条号、查案例结局），评审就只是仪式。",rule:"评审要有 checklist，且要留下“谁核过哪一条”。"},
+ {cat:"软工",title:"引用不带版本号，就是依赖没锁",q:"必须使用邮电部国家公用电信网提供的国际出入口信道",src:"A4 / A15",myth:"法条是静态的",truth:"该表述已于 2024-03-10 由国务院令第 777 号删去，2024-05-01 施行。引用旧文，等于锁了一个废弃依赖。",rule:"引用要带版本与生效日期。"},
+ {cat:"软工",title:"机器一秒能查的错，说明没跑检查",q:"8,3733.39 元（千分位错位）；整句连续重复两遍",src:"A10 / A6",myth:"错字不影响结论",truth:"千分位、重复句、双否定（“不使用不具备……”）都是静态检查能抓的。它们出现，说明流程里没有 lint。",rule:"先跑机器检查，再谈人的判断。"},
+ {cat:"软工",title:"同一事实，两个状态",q:"同一学者案：一处写“追究刑事责任”，一处写“记过处分”",src:"A6 / A9",myth:"案例可以按需改写",truth:"同一实体在不同文档里状态不一致，是典型的“缺少单一事实源”。一旦被读者并排看到，全部可信度归零。",rule:"一个事实只应有一个来源，改一次全链路同步。"},
+
+ {cat:"法律",title:"违法 ≠ 犯罪",q:"只要是通过非官方授权的渠道访问境外网络，无论动机如何、时长多少，都属于非法“翻墙”行为",src:"A5",myth:"违法就是犯罪",truth:"这里对应的是行政法规层面的处罚（警告、15000 元以下罚款）；间谍罪、非法提供国家秘密罪各有独立构成要件，隔着一整套刑法教义。",rule:"先问：违反哪一条、什么后果、由谁处罚。"},
+ {cat:"法律",title:"行政处罚要看主观过错",q:"不管有意“翻墙”，还是无意“翻墙”，只要是“翻墙”，均属违法行为",src:"A5",myth:"不问动机，一律处罚",truth:"《行政处罚法》第三十三条第二款：当事人有证据足以证明没有主观过错的，不予行政处罚。",rule:"行政处罚以过错为要件，“无意”可能是免责事由。"},
+ {cat:"法律",title:"“高额罚款”要给条文上限",q:"面临身陷囹圄或高额罚款",src:"A1",myth:"罚款可以很重",truth:"《暂行规定》第十四条：责令停止联网、警告，可并处 15000 元以下罚款；有违法所得的没收。",rule:"说“高额”，就给出条文里的数字。"},
+ {cat:"法律",title:"条号与内容必须对应",q:"《中华人民共和国网络安全法》第二十九条：任何个人和组织不得从事非法侵入他人网络……",src:"A4 / A15",myth:"条号差不多就行",truth:"该内容在第二十七条。真正的第二十九条是“国家支持网络运营者之间在网络安全信息收集、分析、通报和应急处置等方面进行合作”。",rule:"引条必须能被检索复核：法规名 + 条号 + 原文。"},
+ {cat:"法律",title:"先分清规范对象：行为还是内容",q:"《中国共产党纪律处分条例》第五十条、五十一条、五十二条：私自阅看、浏览、收听、传播涉及违规政治内容的……",src:"A2",myth:"条例规定禁止翻墙",truth:"条例没有“翻墙”专条。第五十二条第三款管的是“阅看第五十条、第五十一条所列内容”（即有严重政治问题的内容），与“跨境联网”这个动作无关。",rule:"规范的是“看了什么”，还是“怎么连的”？两件事不能混。"},
+ {cat:"法律",title:"强制措施不是定罪",q:"被刑事拘留即意味着行为已构成犯罪",src:"A14 / A22",myth:"被抓就是有罪",truth:"刑事拘留是强制措施；未经人民法院依法判决，对任何人都不得确定有罪。逮捕同理。",rule:"程序状态（拘留/逮捕/起诉）不是实体结论（定罪/量刑）。"}
+];
+function renderKnow(){
+  var cb=document.querySelector(".chipbtn.on");
+  var cat=cb&&cb.dataset? (cb.dataset.cat||"") : "";
+  var q=($("knowSearch")?$("knowSearch").value:"").trim();
+  var list=KNOW.filter(function(x){
+    if(cat && x.cat!==cat) return false;
+    if(q && (x.title+x.q+x.truth).indexOf(q)<0) return false;
+    return true;
+  });
+  var html=list.map(function(x){
+    return '<div class="kcard"><div class="khead"><span class="ktag t-'+x.cat+'">'+x.cat+'</span><b>'+esc(x.title)+'</b></div>'+
+      '<div class="kquote">「'+esc(x.q)+'」<div class="src">—— '+x.src+'</div></div>'+
+      '<div class="krow"><span class="kk">常见误解</span><span>'+esc(x.myth)+'</span>'+
+      '<span class="kk">常识</span><span>'+esc(x.truth)+'</span></div>'+
+      '<div class="krule">判据：'+esc(x.rule)+'</div></div>';
+  }).join("");
+  $("knowList").innerHTML=html||'<div class="note">没有匹配的条目。</div>';
+}
+function renderQuiz(){
+  var QS=[
+    {s:"加密流量（HTTPS）经过中间节点时，中间人能直接看到网页内容吗？",o:["能","不能","只要抓包就能"],a:1,e:"TLS 提供端到端加密。除非客户端被装了伪造的根证书做中间人，否则中间节点只能看到 IP、SNI 与包长。"},
+    {s:"把本机 DNS 改成别的服务器，会让整个校园网瘫痪吗？",o:["会","不会"],a:1,e:"DNS 是客户端/本地配置。改它只影响这台机器的解析，碰不到校园网的递归与权威服务器。"},
+    {s:"行政处罚要不要考虑当事人有没有主观过错？",o:["要","不要"],a:0,e:"《行政处罚法》第三十三条第二款：有证据足以证明没有主观过错的，不予行政处罚。"},
+    {s:"被刑事拘留，等于已经被定罪了吗？",o:["等于","不等于"],a:1,e:"刑事拘留是强制措施。未经人民法院依法判决，对任何人都不得确定有罪。"},
+    {s:"引用一条法条时，最该核对的是什么？",o:["字数","版本与条号","语气"],a:1,e:"版本决定它是否还有效，条号决定内容是否对得上。两者缺一，引用就不可复核。"}
+  ];
+  var html=QS.map(function(x,i){
+    return '<div class="q" data-i="'+i+'"><div class="stem">'+(i+1)+'. '+esc(x.s)+'</div>'+
+      x.o.map(function(o,j){ return '<div class="opt" data-j="'+j+'">'+esc(o)+'</div>'; }).join("")+
+      '<div class="exp">'+esc(x.e)+'</div></div>';
+  }).join("");
+  $("quiz").innerHTML=html;
+  Array.prototype.forEach.call($("quiz").querySelectorAll(".q"),function(qEl){
+    var i=parseInt(qEl.getAttribute("data-i"),10);
+    Array.prototype.forEach.call(qEl.querySelectorAll(".opt"),function(opt){
+      opt.onclick=function(){
+        if(qEl.classList.contains("done")) return;
+        qEl.classList.add("done");
+        var j=parseInt(opt.getAttribute("data-j"),10);
+        var right=QS[i].a;
+        qEl.querySelectorAll(".opt")[right].classList.add("right");
+        if(j!==right) opt.classList.add("wrong");
+      };
+    });
+  });
+}
+
 updateStat();
 renderHist();
 renderTimeline();
 renderCorpusTable();
 renderTree();
+renderKnow();
+renderQuiz();
 
 window.__gen={build:build,analyze:analyze,faction:faction,fingerprint:fingerprint,heat:heat,runEval:runEval,renderDetect:renderDetect,claims:claims,diffText:diffText,evalFaction:evalFaction,FACTION_TEST:FACTION_TEST,EVAL_SET:EVAL_SET};
 })();
