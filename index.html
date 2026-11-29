@@ -184,7 +184,7 @@
       </div>
 
       <div class="pane" id="pane-detect">
-        <div class="note" style="margin-bottom:10px">20 条特征加权计分，命中处高亮；下方给出<b>模板指纹</b>与<b>分段热力</b>。</div>
+        <div class="note" style="margin-bottom:10px">21 条特征加权计分，命中处高亮；下方给出<b>模板指纹</b>与<b>分段热力</b>。</div>
         <textarea id="detectInput" style="height:150px" placeholder="粘贴待检测文本…"></textarea>
         <div class="btns" style="margin:10px 0 16px">
           <button class="primary" id="detectBtn">检测</button>
@@ -218,7 +218,7 @@
         <h3 style="margin-top:0">这是什么</h3>
         <p class="note">把 17 篇同源文本逆向成一条文本生产函数：十个句式槽、七段结构、六个变量、十案例素材池。每次生成都是一次<b>模板演示</b>——证明这类文本可以在没有任何事实核查的情况下被批量产出。</p>
         <h3>检测器怎么算</h3>
-        <p class="note">20 条特征各有权重（4—12 分），命中累加后按下式归一到 100：<code>score = 100 × (1 − e^(−raw/12))</code>。该映射与文本长度无关，片段与整篇都可比较。默认 <b>≥55</b> 高度疑似、<b>30—54</b> 中度、<b>&lt;30</b> 低，实际阈值以「评测」页校准结果为准。</p>
+        <p class="note">21 条特征各有权重（4—12 分），命中累加后按下式归一到 100：<code>score = 100 × (1 − e^(−raw/12))</code>。该映射与文本长度无关，片段与整篇都可比较。默认 <b>≥55</b> 高度疑似、<b>30—54</b> 中度、<b>&lt;30</b> 低，实际阈值以「评测」页校准结果为准。</p>
         <h3>指纹与热力</h3>
         <p class="note">指纹：与 12 个已知版本的特征短语比对，给出“最像哪一篇”。热力：把命中权重按段落归集，看“哪一段最可疑”。</p>
         <h3>代理说明</h3>
@@ -386,12 +386,13 @@ var FEATURES=[
  {id:"nopath",name:"建议无入口",w:8,find:function(t){ if(!/走(官方|正规|合法)渠道|向学校申请|通过单位申请|申请合法/.test(t)) return []; if(/(部门|窗口|条件|时限|流程|网址|电话|材料)/.test(t)) return []; return findAll(/走(官方|正规|合法)渠道|向学校申请|通过单位申请|申请合法/g,t); }},
  {id:"modal",name:"模态错配",w:8,find:function(t){ var c=(t.match(/可能/g)||[]).length; if(c<3) return []; if(!/均属|都属|必将|一定|必然/.test(t)) return []; return findAll(/必将|必然|均属于/g,t); }},
  {id:"gloss",name:"引号内加注",w:6,find:function(t){return findAll(/“[^”]{8,}（[^）]{2,24}）”/g,t);}},
- {id:"source",name:"来源堆叠",w:6,find:function(t){ var seg=t.slice(0,400); if(!/来源[:：|]/.test(seg)) return []; var c=(seg.match(/国家安全部|公安部|央视|新华网|人民网|教育部/g)||[]).length; if(c<3) return []; if(/法释|〔\d{4}〕|第\d+号/.test(seg)) return []; return findAll(/来源[:：|][^\n]{0,60}/g,t); }},
+ {id:"source",name:"来源堆叠",w:6,find:function(t){ var seg=t.slice(0,400); if(!/来源[:：|]/.test(seg)) return []; var c=(seg.match(/国家安全部|公安部|央视|新华网|人民网|教育部|教育厅|教育局|教育发布|大学|学院|广播|日报|发布/g)||[]).length; if(c<3) return []; if(/法释|〔\d{4}〕|第\d+号/.test(seg)) return []; return findAll(/来源[:：|][^\n]{0,60}/g,t); }},
  {id:"num",name:"数字异常",w:4,find:function(t){return findAll(/\d,\d{4}|\d+\.\d{2}元/g,t);}},
  {id:"slogan",name:"口号化表述",w:6,find:function(t){return findAll(/网络空间不是法外之地|人人有责|警钟长鸣|筑牢[^。]{0,8}防线|清朗/g,t);}},
  {id:"brand",name:"品牌乱列",w:6,find:function(t){return findAll(/Chrome|无忧行|0penClaw|OpenClaw|FOXAE|迅游|快喵/g,t);}},
  {id:"monitor",name:"监控叙事",w:6,find:function(t){return findAll(/网络安全监测|完整记录|全程留痕|可追溯|识别和追溯|监测系统记录/g,t);}},
  {id:"counter",name:"计量通胀",w:6,find:function(t){return findAll(/使用多达\s*\d+\s*次|每次解锁[^。]{0,14}(都算|算一次)/g,t);}},
+ {id:"channel",name:"通道承诺",w:6,find:function(t){return findAll(/(已开通|均已开通|均可合规访问)[^。]{0,24}(通道|专线|数据库)/g,t);}},
  {id:"tabloid",name:"个案示众",w:6,find:function(t){ var head=(t.split("\n")[0]||""); if(!/(被开除|被刑拘|被处分|被查处|被通报)/.test(head)) return []; if(t.length<600) return []; return [{s:0,e:head.length,text:head}]; }}
 ];
 var DENOM=110;
@@ -420,7 +421,9 @@ var FINGERPRINTS=[
  {id:"A1",name:"缅甸案版",keys:["妙瓦底","61名","39名","电诈园区","高薪客服"]},
  {id:"A10",name:"广西国商院版",keys:["8,3733.39","校规影响","网络安全监测","转宿舍微信群"]},
  {id:"A18",name:"伦教中学版",keys:["双一流教讯","伦教中学","高校教师，多次","被开除"]},
- {id:"A19",name:"重庆医药版",keys:["重庆市医药科技学校","歙县公安","免责声明"]}
+ {id:"A19",name:"重庆医药版",keys:["重庆市医药科技学校","歙县公安","免责声明"]},
+ {id:"A20",name:"SCI科研帮版",keys:["SCI科研帮","成都教育发布","长春师范大学","安徽交通广播","亳州发布"]},
+ {id:"A21",name:"陕农大版（南渡系）",keys:["五大致命风险","陕农大","科研专线","南渡印记","网络肉鸡"]}
 ];
 function fingerprint(text){
   var out=FINGERPRINTS.map(function(f){
