@@ -101,6 +101,9 @@
   .dropzone{outline:2px dashed var(--accent);outline-offset:-6px;background:var(--panel2)}
   tbody tr.clickable{cursor:pointer}
   tbody tr.clickable:hover{background:var(--panel2)}
+
+  /* span 默认是 inline，width/height 不生效——显式块级化 */
+  .bar .track,.bar .fill,.faction .ft,.faction .ff,.progress .fill{display:block}
 </style>
 </head>
 <body>
