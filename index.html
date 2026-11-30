@@ -6,7 +6,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#0f1115">
 <title>反翻墙通稿 · 语料生成器与检测器</title>
-<meta name="description" content="基于 17 篇同源文本逆向的模板语料生成器与检测器，含评测集与阈值校准。">
+<meta name="description" content="基于 23 篇同源文本逆向的模板语料生成器与检测器，含评测集与阈值校准。">
 <style>
   :root{
     --bg:#0f1115; --panel:#161a21; --panel2:#1c212a; --line:#272d39;
@@ -337,7 +337,7 @@
 
       <div class="pane" id="pane-eval">
         <div class="note" style="margin-bottom:12px">
-          内置评测集：<b>12 条正例</b>（取自 17 篇语料的原句）＋ <b>18 条负例</b>（论文摘要、通知、新闻、技术文档等）。点击运行，扫描阈值并给出 P / R / F1。
+          内置评测集：<b>12 条正例</b>（取自 23 篇语料的原句）＋ <b>18 条负例</b>（论文摘要、通知、新闻、技术文档等）。点击运行，扫描阈值并给出 P / R / F1。
         </div>
         <div class="btns" style="margin-bottom:10px">
           <button class="primary" id="evalBtn">运行评测</button>
@@ -381,7 +381,7 @@
 
       <div class="pane" id="pane-about">
         <h3 style="margin-top:0">这是什么</h3>
-        <p class="note">把 17 篇同源文本逆向成一条文本生产函数：十个句式槽、七段结构、六个变量、十案例素材池。每次生成都是一次<b>模板演示</b>——证明这类文本可以在没有任何事实核查的情况下被批量产出。</p>
+        <p class="note">把 23 篇同源文本逆向成一条文本生产函数：十个句式槽、七段结构、六个变量、十案例素材池。每次生成都是一次<b>模板演示</b>——证明这类文本可以在没有任何事实核查的情况下被批量产出。</p>
         <h3>检测器怎么算</h3>
         <p class="note">23 条特征各有权重（4—12 分），命中累加后按下式归一到 100：<code>score = 100 × (1 − e^(−raw/12))</code>。该映射与文本长度无关，片段与整篇都可比较。默认 <b>≥55</b> 高度疑似、<b>30—54</b> 中度、<b>&lt;30</b> 低，实际阈值以「评测」页校准结果为准。</p>
         <h3>指纹与热力</h3>
