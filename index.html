@@ -290,7 +290,7 @@
       </div>
 
       <div class="pane" id="pane-detect">
-        <div class="note" style="margin-bottom:10px">22 条特征加权计分，命中处高亮；下方给出<b>模板指纹</b>、<b>派系判定</b>、<b>分段热力</b>。可直接把 .txt / .md 文件拖进来。</div>
+        <div class="note" style="margin-bottom:10px">23 条特征加权计分，命中处高亮；下方给出<b>模板指纹</b>、<b>派系判定</b>、<b>分段热力</b>。可直接把 .txt / .md 文件拖进来。</div>
         <textarea id="detectInput" style="height:150px" placeholder="粘贴待检测文本，或把文件拖进来…"></textarea>
         <div class="statline" id="stat"><span>字数 <b>0</b></span><span>行数 <b>0</b></span><span>段数 <b>0</b></span></div>
         <div class="slider">判定阈值 <input type="range" id="thRange" min="30" max="80" step="1" value="55"><b id="thVal">55</b></div>
@@ -323,7 +323,7 @@
       </div>
 
       <div class="pane" id="pane-corpus">
-        <div class="note">22 篇同源文本的结构化索引（只存元数据与代表句，不存全文）。点圆点或表格行看详情。</div>
+        <div class="note">23 篇同源文本的结构化索引（只存元数据与代表句，不存全文）。点圆点或表格行看详情。</div>
         <div class="timeline" id="timeline"></div>
         <div id="corpusDetail"></div>
         <div class="note" style="margin:14px 0 6px">谱系（按已知父本推断）</div>
@@ -366,7 +366,7 @@
       </div>
 
       <div class="pane" id="pane-know">
-        <div class="note" style="margin-bottom:12px">每条常识都对应原文里的一句话：先看它怎么说，再看常识怎么判。共 <b>18</b> 条。</div>
+        <div class="note" style="margin-bottom:12px">每条常识都对应原文里的一句话：先看它怎么说，再看常识怎么判。共 <b>19</b> 条。</div>
         <div class="corpusbar">
           <button class="chipbtn on" data-cat="">全部</button>
           <button class="chipbtn" data-cat="网络">网络</button>
@@ -383,7 +383,7 @@
         <h3 style="margin-top:0">这是什么</h3>
         <p class="note">把 17 篇同源文本逆向成一条文本生产函数：十个句式槽、七段结构、六个变量、十案例素材池。每次生成都是一次<b>模板演示</b>——证明这类文本可以在没有任何事实核查的情况下被批量产出。</p>
         <h3>检测器怎么算</h3>
-        <p class="note">22 条特征各有权重（4—12 分），命中累加后按下式归一到 100：<code>score = 100 × (1 − e^(−raw/12))</code>。该映射与文本长度无关，片段与整篇都可比较。默认 <b>≥55</b> 高度疑似、<b>30—54</b> 中度、<b>&lt;30</b> 低，实际阈值以「评测」页校准结果为准。</p>
+        <p class="note">23 条特征各有权重（4—12 分），命中累加后按下式归一到 100：<code>score = 100 × (1 − e^(−raw/12))</code>。该映射与文本长度无关，片段与整篇都可比较。默认 <b>≥55</b> 高度疑似、<b>30—54</b> 中度、<b>&lt;30</b> 低，实际阈值以「评测」页校准结果为准。</p>
         <h3>指纹与热力</h3>
         <p class="note">指纹：与 12 个已知版本的特征短语比对，给出“最像哪一篇”。热力：把命中权重按段落归集，看“哪一段最可疑”。</p>
         <h3>代理说明</h3>
@@ -556,6 +556,7 @@ var FEATURES=[
  {id:"slogan",name:"口号化表述",w:6,find:function(t){return findAll(/网络空间不是法外之地|人人有责|警钟长鸣|筑牢[^。]{0,8}防线|清朗/g,t);}},
  {id:"brand",name:"品牌乱列",w:6,find:function(t){return findAll(/Chrome|无忧行|0penClaw|OpenClaw|FOXAE|迅游|快喵/g,t);}},
  {id:"monitor",name:"监控叙事",w:6,find:function(t){return findAll(/网络安全监测|完整记录|全程留痕|可追溯|识别和追溯|监测系统记录/g,t);}},
+ {id:"irrelevant",name:"无关法条",w:6,find:function(t){return findAll(/第二百八十五条第一款|侵入国家事务、国防建设|国际联网安全保护管理办法/g,t);}},
  {id:"counter",name:"计量通胀",w:6,find:function(t){return findAll(/使用多达\s*\d+\s*次|每次解锁[^。]{0,14}(都算|算一次)/g,t);}},
  {id:"parataxis",name:"后果排比",w:6,find:function(t){ var m=t.match(/可能换来/g)||[]; if(m.length<2) return []; return findAll(/可能换来[^。\n]{0,24}/g,t); }},
  {id:"channel",name:"通道承诺",w:6,find:function(t){return findAll(/(已开通|均已开通|均可合规访问)[^。]{0,24}(通道|专线|数据库)/g,t);}},
@@ -590,7 +591,8 @@ var FINGERPRINTS=[
  {id:"A19",name:"重庆医药版",keys:["重庆市医药科技学校","歙县公安","免责声明"]},
  {id:"A20",name:"SCI科研帮版",keys:["SCI科研帮","成都教育发布","长春师范大学","安徽交通广播","亳州发布"]},
  {id:"A21",name:"陕农大版（南渡系）",keys:["五大致命风险","陕农大","科研专线","南渡印记","网络肉鸡"]},
- {id:"A22",name:"开州发布版",keys:["法律之墙","开州发布","去园区的单程票","装了、用了","第一重"]}
+ {id:"A22",name:"开州发布版",keys:["法律之墙","开州发布","去园区的单程票","装了、用了","第一重"]},
+ {id:"A23",name:"南传学工版",keys:["豆包AI","南传学工","终身","共享","退学","被动翻墙"]}
 ];
 function fingerprint(text){
   var out=FINGERPRINTS.map(function(f){
@@ -1196,7 +1198,8 @@ var CORPUS=[
 ["A22","2026-11-28","开州发布","教师周某被开除","纪律派（爆款体）","改写版/墙=法律","一张去园区的单程票"],
 ["A1","","（转载）","公安警示","案例派","缅甸案/因果错置","61名受害者"],
 ["A2","","南渡印记","大学生翻墙警示","案例派","5案例/未获立案","留下终身遗憾"],
-["A9","","高校信息化应用","高校师生网络法治","条文派","同案两结局","无意不免责"]
+["A9","","高校信息化应用","高校师生网络法治","条文派","同案两结局","无意不免责"],
+["A23","2026-11-27","南传学工","别侥幸翻墙不是自由","纪律派","AI署名/无关法条/终身记录","豆包AI"]
 ];
 var FCOLOR={"纪律派":"#ff6b6b","纪律派（爆款体）":"#ff8a5b","案例派":"#ffb454","条文派":"#7aa2ff","服务派":"#4ade80"};
 function renderTimeline(){
@@ -1387,7 +1390,7 @@ function diffText(A,B){
 }
 
 /* ================= 谱系 ================= */
-var PARENT={A11:"",A8:"A11",A5:"A8",A7:"A5",A10:"A11",A19:"A5",A20:"A5",A18:"A20",A22:"A20",A15:"A4",A21:"A2",A12:"A9"};
+var PARENT={A11:"",A8:"A11",A5:"A8",A7:"A5",A10:"A11",A19:"A5",A20:"A5",A18:"A20",A22:"A20",A15:"A4",A21:"A2",A12:"A9",A23:"A5"};
 function renderTree(){
   var box=$("lineage"); if(!box) return;
   var kids={};
@@ -1491,6 +1494,7 @@ var KNOW=[
  {cat:"法律",title:"“高额罚款”要给条文上限",q:"面临身陷囹圄或高额罚款",src:"A1",myth:"罚款可以很重",truth:"《暂行规定》第十四条：责令停止联网、警告，可并处 15000 元以下罚款；有违法所得的没收。",rule:"说“高额”，就给出条文里的数字。"},
  {cat:"法律",title:"条号与内容必须对应",q:"《中华人民共和国网络安全法》第二十九条：任何个人和组织不得从事非法侵入他人网络……",src:"A4 / A15",myth:"条号差不多就行",truth:"该内容在第二十七条。真正的第二十九条是“国家支持网络运营者之间在网络安全信息收集、分析、通报和应急处置等方面进行合作”。",rule:"引条必须能被检索复核：法规名 + 条号 + 原文。"},
  {cat:"法律",title:"先分清规范对象：行为还是内容",q:"《中国共产党纪律处分条例》第五十条、五十一条、五十二条：私自阅看、浏览、收听、传播涉及违规政治内容的……",src:"A2",myth:"条例规定禁止翻墙",truth:"条例没有“翻墙”专条。第五十二条第三款管的是“阅看第五十条、第五十一条所列内容”（即有严重政治问题的内容），与“跨境联网”这个动作无关。",rule:"规范的是“看了什么”，还是“怎么连的”？两件事不能混。"},
+ {cat:"法律",title:"行政处罚记录 ≠ 犯罪记录",q:"一次“翻墙”被查处，留下的就是一份伴随终身的违法记录——考公、考编、参军、入职国企，政审环节都会调取",src:"A23",myth:"被处罚一次就毁一生",truth:"行政处罚记录与刑事犯罪记录是两套档案。政审主要调取的是犯罪记录与危害国家安全情形；一次警告或罚款，不会自动阻断上述所有通道。",rule:"先问：这是行政处罚，还是刑事定罪？"},
  {cat:"法律",title:"强制措施不是定罪",q:"被刑事拘留即意味着行为已构成犯罪",src:"A14 / A22",myth:"被抓就是有罪",truth:"刑事拘留是强制措施；未经人民法院依法判决，对任何人都不得确定有罪。逮捕同理。",rule:"程序状态（拘留/逮捕/起诉）不是实体结论（定罪/量刑）。"}
 ];
 function renderKnow(){
