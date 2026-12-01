@@ -339,7 +339,7 @@
       <div class="pane on" id="pane-preview">
         <div class="banner">全部文本为<b>模板合成的虚构样本</b>，含<b>故意注入的错误</b>，不得作为法律依据，不得冒充真实机构发布。</div>
         <div class="meta" id="metaBar"></div>
-        <pre class="doc" id="doc">点击「生成」开始。</pre>
+        <pre data-noi18n class="doc" id="doc">点击「生成」开始。</pre>
       </div>
 
       <div class="pane" id="pane-detect">
@@ -1251,11 +1251,119 @@ var DICT={
 "粘贴多篇文章，用 --- 分隔":["Paste multiple articles separated by ---","複数記事を --- で区切って貼り付け","여러 글을 --- 로 구분해 붙여넣기","Dán nhiều bài, phân cách bằng ---"],
 "搜索关键词…":["Search keywords…","キーワード検索…","키워드 검색…","Tìm từ khóa…"],
 };
+
+var DICT2={
+"定义含结论":["Definition smuggles the conclusion"],"绝对化表述":["Absolutist wording"],"匿名案例":["Anonymous case"],"标题强度失配":["Headline–content mismatch"],
+"法条版本过旧":["Outdated statute version"],"条号错位":["Wrong article number"],"刑期抬档":["Inflated penalty"],"程序当结论":["Procedure as verdict"],
+"整句重复":["Duplicated sentence"],"称呼错位":["Misplaced address"],"建议无入口":["No actionable channel"],"模态错配":["Modality mismatch"],
+"引号内加注":["Insertion inside quotation"],"来源堆叠":["Source stacking"],"数字异常":["Anomalous numbers"],"口号化表述":["Sloganeering"],
+"品牌乱列":["Brand dumping"],"监控叙事":["Surveillance narrative"],"无关法条":["Irrelevant statute"],"计量通胀":["Metric inflation"],
+"后果排比":["Consequence parallelism"],"通道承诺":["Channel promise"],"个案示众":["Case exhibition"],"正文水印":["Body watermark"],
+"未判定":["Undetermined"],"高度疑似模板产物":["Highly likely synthetic"],"中度疑似":["Possibly synthetic"],"暂不判定":["Inconclusive"],
+"法条":["Statute"],"案例":["Case"],"程序":["Procedure"],"因果":["Causation"],"绝对":["Absolute"],
+"可核验":["Checkable"],"需核对":["Needs checking"],"部分可核验":["Partly checkable"],"不可核验":["Not checkable"],"不可证伪":["Unfalsifiable"],
+"常见误解":["Common misreading"],"常识":["What is true"],"判据：":["Criterion: "],"它说的":["It says"],"实际是":["Actually"],"依据：":["Basis: "],
+"节点":["Nodes"],"首见":["First-seen"],"篇":["posts"],"时间 →":["time →"],"阈值":["Threshold"],"正例":["positives"],"负例":["negatives"],
+"部队残留":["Military residue"],"千分位":["Separator"],"终身/政审":["Lifetime/vetting"],"无过错":["No fault"],"第29条":["Art.29"],"同篇矛盾":["Self-contradiction"],
+"引用了已删除的“邮电部”":["Cites the deleted “Ministry of Posts”"],"幅度失真":["Distorted range"],"持有即违法":["Possession as offence"],
+"“跨过三大运营商”在技术上不成立":["“Crossing the three carriers” is technically false"],
+"“加密后看不到内容”——他们自己说的":["“Encrypted, so content is invisible” — their own words"],
+"“完整记录”在加密面前要打折":["“Complete logs” does not survive encryption"],
+"改 DNS 不会让校园网“罢工”":["Changing DNS will not take down a campus network"],
+"“不存在查不到的工具”是过度承诺":["“No tool is undetectable” is an overpromise"],
+"国际漫游不是“自建信道”":["Roaming is not a “self-built channel”"],
+"“一次解锁算一次翻墙”是计量游戏":["“One unlock, one crossing” is a counting game"],
+"供应链风险在“来源”，不在“功能”":["Supply-chain risk is about origin, not features"],
+"依赖清单错了，等于没有清单":["A wrong dependency list is no list"],
+"“三审三校”不等于验证":["“Three reviews” is not verification"],
+"引用不带版本号，就是依赖没锁":["Citing without a version is an unlocked dependency"],
+"机器一秒能查的错，说明没跑检查":["Errors a machine catches in a second mean no checks ran"],
+"同一事实，两个状态":["One fact, two states"],
+"违法 ≠ 犯罪":["Illegal ≠ criminal"],
+"行政处罚要看主观过错":["Administrative penalties require fault"],
+"“高额罚款”要给条文上限":["“Heavy fine” needs the statutory cap"],
+"条号与内容必须对应":["Article number must match content"],
+"先分清规范对象：行为还是内容":["First separate conduct from content"],
+"限制的是信道，不是内容":["The channel is regulated, not the content"],
+"行政处罚一般不上央行征信":["Administrative penalties rarely enter the credit bureau"],
+"行政处罚记录 ≠ 犯罪记录":["Administrative record ≠ criminal record"],
+"强制措施不是定罪":["Detention is not conviction"],
+"VPN 绕开了运营商":["VPN bypasses the carrier"],
+"隧道跑在同一条光纤、同一个基站上，只是把载荷加密封装。被绕开的是国际出入口的审查节点，不是运营商。":["The tunnel rides the same fibre and base station; only the payload is encrypted. What is bypassed is the inspection point at the international gateway, not the carrier."],
+"看一层：数据包仍在同一条链路上，运营商是必经路径。":["Look one layer down: packets stay on the same link; the carrier is unavoidable."],
+"监控能看到你在看什么":["Surveillance sees what you read"],
+"把两篇文章并排放，矛盾自己会说话。":["Put the two articles side by side; the contradiction speaks for itself."],
+"中间能看到你浏览了什么":["The middle sees what you browsed"],
+"TLS 之后，中间节点只能看到 IP、SNI（还可能被 ECH 隐藏）与包长/时序。全量内容留存是 EB 级，工程上不可行。":["After TLS a middle node sees only IP, SNI (possibly hidden by ECH) and packet sizes/timing. Retaining all content would be exabyte-scale and is not feasible."],
+"加密之下，中间人看不到内容——这不是立场，是密码学。":["Under encryption the middle sees nothing — that is cryptography, not opinion."],
+"改 DNS 能影响整个校园网":["DNS changes affect the whole campus"],
+"DNS 是客户端或本地网络的解析配置。改它只影响这台机器的域名解析，碰不到校园网的递归/权威服务器。":["DNS is a client or local resolver setting. Changing it affects this machine only and cannot touch the campus recursive or authoritative servers."],
+"客户端配置改不动基础设施。":["Client settings cannot change infrastructure."],
+"识别是全知的":["Detection is omniscient"],
+"DPI 是基于端口、载荷特征、统计特征的分类器，必然有误报（企业 VPN、跨境专线、云服务都会被误判）。混淆协议就是专门用来对抗它的。":["DPI is a classifier over ports, payload and statistics, so false positives are inevitable — enterprise VPNs, leased lines and cloud traffic get flagged. Obfuscation protocols exist to defeat it."],
+"识别与规避是持续的军备竞赛，不是单向的全知。":["Detection and evasion are an arms race, not omniscience."],
+"流量不经过国内网关就是违法":["Traffic that skips the domestic gateway is illegal"],
+"漫游时数据经 GTP 隧道回到归属地运营商，出口在境外——但这是运营商之间的合法协议，用户没有“建立”任何信道。":["When roaming, data goes through a GTP tunnel to the home carrier and exits abroad — but that is a lawful agreement between carriers; the user builds no channel."],
+"合法电信业务 ≠ 个人自建信道。":["A lawful telecom service ≠ a self-built channel."],
+"次数就是危害程度":["Count equals harm"],
+"常开 VPN 会在网络切换、休眠唤醒时重建隧道，产生连接记录；但“解锁屏幕”本身不产生跨境连接。":["An always-on VPN re-establishes on network changes and wake-ups, producing connection records; unlocking the screen creates no cross-border connection."],
+"计量单位决定罪感强度：单位越小，数字越大。":["The unit decides how damning the number looks: smaller unit, bigger number."],
+"凡是这类软件都带毒":["All such software is malware"],
+"风险取决于来源与可审计性。开源客户端（v2ray、sing-box 等）代码公开可审；闭源商业客户端风险更高，但那是“来源”问题。":["Risk depends on origin and auditability. Open-source clients such as v2ray or sing-box can be reviewed; closed-source clients are riskier, but that is an origin problem."],
+"判断软件看来源、签名、权限，而不是看它“能干什么”。":["Judge software by origin, signature and permissions — not by what it can do."],
+"列得越多越安全":["More names means safer"],
+"Chrome 是浏览器、0penClaw 是开源游戏引擎、无忧行是中国移动的官方 App——把它们同时列为“翻墙”工具，说明这份清单没核对过。":["Chrome is a browser, OpenClaw an open-source game engine, 无忧行 a China Mobile app. Listing them together as circumvention tools shows the list was never checked."],
+"清单不核对，等于没有清单。":["An unchecked list is no list."],
+"（正文与上一篇逐字相同，仅换报头）":["(body identical to the previous piece; only the masthead changed)"],
+"有签名就有人看过":["A byline means someone read it"],
+"署名是流程的装饰。没有可复现的检查项（查版本、查条号、查案例结局），评审就只是仪式。":["Bylines decorate a process. Without reproducible checks — version, article number, case outcome — review is a ritual."],
+"评审要有 checklist，且要留下“谁核过哪一条”。":["Reviews need a checklist and a record of who checked which line."],
+"法条是静态的":["Statutes are static"],
+"该表述已于 2024-03-10 由国务院令第 777 号删去，2024-05-01 施行。引用旧文，等于锁了一个废弃依赖。":["That wording was removed on 2024-03-10 by State Council Order No. 777, effective 2024-05-01. Citing it is locking a deprecated dependency."],
+"引用要带版本与生效日期。":["Cite the version and the effective date."],
+"错字不影响结论":["Typos do not change conclusions"],
+"千分位、重复句、双否定（“不使用不具备……”）都是静态检查能抓的。它们出现，说明流程里没有 lint。":["Thousands separators, duplicated sentences and double negatives are all caught by static checks. Their presence means no lint ran."],
+"先跑机器检查，再谈人的判断。":["Run machine checks before human judgement."],
+"案例可以按需改写":["Cases can be rewritten as needed"],
+"同一实体在不同文档里状态不一致，是典型的“缺少单一事实源”。一旦被读者并排看到，全部可信度归零。":["One entity with different states across documents is a missing single source of truth; seen side by side, all credibility collapses."],
+"一个事实只应有一个来源，改一次全链路同步。":["One fact, one source; change it once, sync everywhere."],
+"只要是通过非官方授权的渠道访问境外网络，无论动机如何、时长多少，都属于非法“翻墙”行为":["Accessing foreign networks through unauthorised channels is unlawful regardless of motive or duration"],
+"违法就是犯罪":["Illegal means criminal"],
+"这里对应的是行政法规层面的处罚（警告、15000 元以下罚款）；间谍罪、非法提供国家秘密罪各有独立构成要件，隔着一整套刑法教义。":["This is an administrative penalty (warning, fine up to 15,000 yuan). Espionage and leaking state secrets have their own elements and a whole body of criminal doctrine."],
+"先问：违反哪一条、什么后果、由谁处罚。":["Ask first: which article, what consequence, who punishes."],
+"不管有意“翻墙”，还是无意“翻墙”，只要是“翻墙”，均属违法行为":["Intentional or not, circumvention is unlawful"],
+"不问动机，一律处罚":["Motive is irrelevant; punish all"],
+"《行政处罚法》第三十三条第二款：当事人有证据足以证明没有主观过错的，不予行政处罚。":["Administrative Penalty Law art. 33(2): no penalty where the party proves absence of subjective fault."],
+"行政处罚以过错为要件，“无意”可能是免责事由。":["Fault is an element; “unintentional” can be a defence."],
+"面临身陷囹圄或高额罚款":["Facing prison or heavy fines"],
+"罚款可以很重":["Fines can be heavy"],
+"《暂行规定》第十四条：责令停止联网、警告，可并处 15000 元以下罚款；有违法所得的没收。":["Interim Provisions art. 14: order to stop, warning, fine up to 15,000 yuan; proceeds confiscated."],
+"说“高额”，就给出条文里的数字。":["If you say “heavy”, give the number in the statute."],
+"条号差不多就行":["Roughly the right article is fine"],
+"该内容在第二十七条。真正的第二十九条是“国家支持网络运营者之间在网络安全信息收集、分析、通报和应急处置等方面进行合作”。":["That text is art. 27. Art. 29 actually encourages operators to cooperate on security information sharing and incident response."],
+"引条必须能被检索复核：法规名 + 条号 + 原文。":["A citation must be retrievable: name + article + text."],
+"条例规定禁止翻墙":["The regulation bans circumvention"],
+"条例没有“翻墙”专条。第五十二条第三款管的是“阅看第五十条、第五十一条所列内容”（即有严重政治问题的内容），与“跨境联网”这个动作无关。":["There is no circumvention clause. Art. 52(3) targets reading the content listed in arts. 50–51, not cross-border connection itself."],
+"规范的是“看了什么”，还是“怎么连的”？两件事不能混。":["Is it about what you read or how you connect? Do not conflate them."],
+"境外内容一律不能看":["Foreign content is banned outright"],
+"规范的对象是“未经批准的信道”，不是“境外内容”。所以同一篇材料里也会承认：确有公务、学术需要的，履行审批后可通过合规专线访问。":["The object is the unapproved channel, not foreign content — which is why the same document admits approved leased lines for official or academic needs."],
+"先问：它禁的是动作，还是内容？":["Ask: does it ban an act or a content?"],
+"被罚一次就进征信":["One fine lands on your credit report"],
+"央行征信系统主要收录信贷信息，行政处罚通常不进征信。部分地方的公共信用平台会记录行政处罚，但那是“公共信用记录”，不是“征信”。":["The central credit bureau collects lending data; administrative penalties usually stay out. Some local public-credit platforms do record them, but that is a different register."],
+"分清三样东西：征信、公共信用记录、犯罪记录。":["Keep three things apart: credit report, public-credit record, criminal record."],
+"被处罚一次就毁一生":["One penalty ruins your life"],
+"行政处罚记录与刑事犯罪记录是两套档案。政审主要调取的是犯罪记录与危害国家安全情形；一次警告或罚款，不会自动阻断上述所有通道。":["Administrative and criminal records are separate archives. Vetting mainly checks criminal and national-security records; a warning or fine does not automatically block all paths."],
+"先问：这是行政处罚，还是刑事定罪？":["Ask: administrative penalty or criminal conviction?"],
+"被抓就是有罪":["Arrested means guilty"],
+"刑事拘留是强制措施；未经人民法院依法判决，对任何人都不得确定有罪。逮捕同理。":["Criminal detention is a coercive measure; guilt is established only by a court judgment. The same applies to arrest."],
+"程序状态（拘留/逮捕/起诉）不是实体结论（定罪/量刑）。":["Procedural status is not a substantive verdict."],
+"这句话是对的——TLS 之后中间节点只能看到 IP 与包长。但它与其余二十多篇“所有操作痕迹都会被完整记录”直接矛盾：同一批宣传，对同一个技术问题给出了相反的答案。":["That sentence is correct — after TLS the middle sees only IP and packet size. But it flatly contradicts the twenty-odd pieces claiming all activity is fully logged: the same campaign gives opposite answers to the same technical question."]
+};
 var LANGIDX={en:0,ja:1,ko:2,vi:3};
 var NORM={}, DKEYS=Object.keys(DICT);
 function _n(x){ return x.replace(/[“”"]/g,'"').replace(/[‘’]/g,"'").replace(/\s+/g," ").trim(); }
 DKEYS.forEach(function(k){ NORM[_n(k)]=DICT[k]; });
-function lookup(t){ return DICT[t] || NORM[_n(t)] || null; }
+function lookup(t){ var d=DICT2[t]||DICT2[_n(t)]; if(d) return d; return DICT[t] || NORM[_n(t)] || null; }
 function applyLang(code){
   var li=LANGIDX[code];
   document.documentElement.lang = code==="zh" ? "zh-CN" : code;
@@ -1275,7 +1383,7 @@ function applyLang(code){
     var raw=n.__zh, t=raw.trim();
     if(!t) return;
     var e=lookup(t);
-    n.nodeValue = (li===undefined||!e) ? raw : raw.replace(t, e[li]);
+    n.nodeValue = (li===undefined||!e) ? raw : raw.replace(t, (e[li]||e[0]));
   });
   Array.prototype.forEach.call(document.querySelectorAll("[placeholder],[title],[aria-label]"),function(el){
     ["placeholder","title","aria-label"].forEach(function(attr){
@@ -1283,7 +1391,7 @@ function applyLang(code){
       var key="__zh_"+attr;
       if(el[key]===undefined) el[key]=el.getAttribute(attr);
       var t=el[key].trim(), e=lookup(t);
-      el.setAttribute(attr, (li===undefined||!e)?el[key]:e[li]);
+      el.setAttribute(attr, (li===undefined||!e)?el[key]:(e[li]||e[0]));
     });
   });
   window.__lng=code;
