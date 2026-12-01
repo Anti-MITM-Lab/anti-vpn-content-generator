@@ -224,16 +224,28 @@
   .chartcard svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto;overflow:visible}
   @media (max-width:900px){.chartgrid{grid-template-columns:1fr}}
   @media (max-width:640px){.statsstrip{grid-template-columns:repeat(2,1fr)}}
+
+  .langsel{background:var(--panel2);border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:4px 8px;font-size:12px;font-family:inherit}
+  .inst{text-align:center;margin-bottom:6px;line-height:1.5}
+  .inst b{display:block;font-size:12.5px;letter-spacing:3px;font-weight:600;color:var(--fg);opacity:.9}
+  .inst span{display:block;font-size:9px;letter-spacing:2.4px;color:var(--muted);margin-top:1px}
+  footer .fmeta{font-size:10px;color:var(--muted)}
 </style>
 </head>
 <body>
 <header>
   <h1>反翻墙通稿 · 语料生成器 / 检测器</h1>
-  <span class="tag">合成样本 · 检测研究</span>
+  <span class="tag" data-i18n="tag">合成样本 · 检测研究</span>
   <span class="sp"></span>
   <span class="note"><span class="kbd">G</span> 生成 · <span class="kbd">D</span> 检测</span>
   <a class="ghbtn" href="https://github.com/Anti-MITM-Lab/anti-vpn-content-generator" target="_blank" rel="noopener noreferrer" title="查看 GitHub 仓库"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
-  <button class="icon-btn" id="langBtn" title="English">EN</button>
+  <select class="langsel" id="langSel" title="Language">
+    <option value="zh">中文</option>
+    <option value="en">English</option>
+    <option value="ja">日本語</option>
+    <option value="ko">한국어</option>
+    <option value="vi">Tiếng Việt</option>
+  </select>
   <button class="icon-btn" id="themeBtn" title="切换主题">◐</button>
 </header>
 
@@ -380,10 +392,10 @@
         <div class="note" style="margin-bottom:12px">数字全部由语料数组实时计算，随新增样本自动更新。</div>
         <div class="statsstrip" id="statsStrip"></div>
         <div class="chartgrid">
-          <div class="chartcard"><h3>发布时间分布</h3><div class="cap">按日统计，按派系堆叠。三天内出现的高峰，不是舆情，是考核。</div><div id="chartTime"></div></div>
-          <div class="chartcard"><h3>总量 vs 首见量</h3><div class="cap">节点涨得飞快，首见节点几乎不动——这就是复制的形状。</div><div id="chartCum"></div></div>
-          <div class="chartcard"><h3>常见缺陷</h3><div class="cap">在 47 篇的缺陷标签中出现次数。</div><div id="chartErr"></div></div>
-          <div class="chartcard"><h3>派系构成</h3><div class="cap">四种担保方式，各有各的必犯之错。</div><div id="chartFaction"></div></div>
+          <div class="chartcard"><h3 data-i18n="c1">发布时间分布</h3><div class="cap" data-i18n="c1c">按日统计，按派系堆叠。三天内出现的高峰，不是舆情，是考核。</div><div id="chartTime"></div></div>
+          <div class="chartcard"><h3 data-i18n="c2">总量 vs 首见量</h3><div class="cap" data-i18n="c2c">节点涨得飞快，首见节点几乎不动——这就是复制的形状。</div><div id="chartCum"></div></div>
+          <div class="chartcard"><h3 data-i18n="c3">常见缺陷</h3><div class="cap" data-i18n="c3c">在全部样本的缺陷标签中出现次数。</div><div id="chartErr"></div></div>
+          <div class="chartcard"><h3 data-i18n="c4">派系构成</h3><div class="cap" data-i18n="c4c">四种担保方式，各有各的必犯之错。</div><div id="chartFaction"></div></div>
         </div>
       </div>
 
@@ -448,7 +460,13 @@
     </div>
   </main>
 </div>
-<footer>单文件 · 无外部依赖 · 数据不出本机（除 GitHub 只读请求） · <a href="https://github.com/Anti-MITM-Lab/anti-vpn-content-generator" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a> · <a href="https://github.com/Anti-MITM-Lab/anti-vpn-content-generator/issues" target="_blank" rel="noopener noreferrer">纠错 / 投稿 ↗</a></footer>
+<footer>
+  <div class="inst">
+    <b>私立·通稿解析学园</b>
+    <span>ACADEMIA TEXTUALIS PRIVATA</span>
+  </div>
+  <div class="fmeta"><span data-i18n="footer">单文件 · 无外部依赖 · 数据不出本机（除 GitHub 只读请求）</span> · <a href="https://github.com/Anti-MITM-Lab/anti-vpn-content-generator" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a> · <a href="https://github.com/Anti-MITM-Lab/anti-vpn-content-generator/issues" target="_blank" rel="noopener noreferrer">纠错 / 投稿 ↗</a></div>
+</footer>
 
 <script>
 (function(){
@@ -1078,49 +1096,55 @@ $("evalFile").onchange=function(){
   r.readAsText(f,"utf-8");
 };
 
-/* 语言切换（界面骨架） */
-var EN={"预览":"Preview","检测器":"Detector","对比":"Compare","语料库":"Corpus","评测":"Eval","批量":"Batch","导出":"Export","说明":"About",
- "生成":"Generate","换种子":"Reseed","检测":"Detect","检测当前样本":"Detect current","复制报告":"Copy report","清空":"Clear",
- "比较":"Compare","交换":"Swap","运行评测":"Run eval","复制当前":"Copy"};
-var langEn=false;
-function applyLang(en){
-  Array.prototype.forEach.call(document.querySelectorAll(".tab, .pane button, .left button"),function(el){
-    if(!el.dataset.zh) el.dataset.zh=el.textContent.trim();
-    var z=el.dataset.zh;
-    el.textContent = en ? (EN[z]||z) : z;
-  });
-}
-$("langBtn").onclick=function(){ langEn=!langEn; applyLang(langEn); this.textContent=langEn?"中":"EN"; };
-
-
-/* 示例 / 批量粘贴 / 派系自测 */
-$("loadA22").onclick=function(){ $("detectInput").value=SAMPLE_A22; updateStat(); renderDetect(SAMPLE_A22,true); };
-$("loadNeutral").onclick=function(){ $("detectInput").value=SAMPLE_NEUTRAL; updateStat(); renderDetect(SAMPLE_NEUTRAL,true); };
-$("factionTest").onclick=evalFaction;
-$("pasteRun").onclick=function(){
-  var t=$("pasteMulti").value;
-  var parts=t.split(/^-{3,}$/m).map(function(x){return x.trim();}).filter(Boolean);
-  if(!parts.length) return alert("没有内容");
-  var rows=parts.map(function(x,i){
-    var a=analyze(x), f=faction(x,a);
-    return {i:i+1,score:a.score,fac:f.top.name,chars:x.replace(/\s/g,"").length,snip:x.slice(0,42)};
-  });
-  var html='<table><thead><tr><th>#</th><th>分数</th><th>派系</th><th>字数</th><th>开头</th></tr></thead><tbody>';
-  rows.forEach(function(r){
-    html+='<tr><td>'+r.i+'</td><td>'+r.score+'</td><td>'+r.fac+'</td><td>'+r.chars+'</td><td class="note">'+esc(r.snip)+'…</td></tr>';
-  });
-  html+='</tbody></table>';
-  $("pasteOut").innerHTML=html;
+/* 多语言：中文 / English / 日本語 / 한국어 / Tiếng Việt */
+var LANGS={
+en:{"预览":"Preview","检测器":"Detector","对比":"Compare","语料库":"Corpus","统计":"Stats","评测":"Eval","批量":"Batch","导出":"Export","常识课":"Basics","说明":"About",
+"生成":"Generate","换种子":"Reseed","检测":"Detect","检测当前样本":"Detect current","复制报告":"Copy report","清空":"Clear","载入 A22 示例":"Load A22","载入中性文本":"Load neutral","比较":"Compare","交换":"Swap","运行评测":"Run eval","复制当前":"Copy","批量检测":"Batch detect","跑派系自测（16 条标注片段）":"Run faction test",
+"合成样本 · 检测研究":"Synthetic samples · detection research",
+"单文件 · 无外部依赖 · 数据不出本机（除 GitHub 只读请求）":"Single file · no external deps · data stays local (except read-only GitHub calls)",
+"发布时间分布":"Posts over time","按日统计，按派系堆叠。三天内出现的高峰，不是舆情，是考核。":"Daily counts stacked by faction. The three-day spike is not public reaction — it is an assessment deadline.",
+"总量 vs 首见量":"Total vs first-seen","节点涨得飞快，首见节点几乎不动——这就是复制的形状。":"Nodes climb fast; first-seen barely moves — the shape of copying.",
+"常见缺陷":"Common defects","在全部样本的缺陷标签中出现次数。":"Occurrences across defect tags in all samples.",
+"派系构成":"Factions","四种担保方式，各有各的必犯之错。":"Four kinds of backing, each with its own built-in error.","全部":"All","网络":"Network","软工":"Software","法律":"Law","连通性":"Connectivity"},
+ja:{"预览":"プレビュー","检测器":"検出器","对比":"比較","语料库":"コーパス","统计":"統計","评测":"評価","批量":"バッチ","导出":"書き出し","常识课":"基礎講座","说明":"概要",
+"生成":"生成","换种子":"再シード","检测":"検出","检测当前样本":"現在のサンプルを検出","复制报告":"レポートをコピー","清空":"クリア","载入 A22 示例":"A22 を読み込む","载入中性文本":"中立テキストを読み込む","比较":"比較","交换":"入れ替え","运行评测":"評価を実行","复制当前":"コピー","批量检测":"一括検出","跑派系自测（16 条标注片段）":"派閥テストを実行",
+"合成样本 · 检测研究":"合成サンプル・検出研究",
+"单文件 · 无外部依赖 · 数据不出本机（除 GitHub 只读请求）":"単一ファイル・外部依存なし・データは端末内（GitHub の読み取りを除く）",
+"发布时间分布":"投稿時間の分布","按日统计，按派系堆叠。三天内出现的高峰，不是舆情，是考核。":"日別・派閥別の積み上げ。3日間の集中は世論ではなく、評価の締切。",
+"总量 vs 首见量":"総量 vs 初出量","节点涨得飞快，首见节点几乎不动——这就是复制的形状。":"ノードは急増、初出はほぼ横ばい——これがコピーの形。",
+"常见缺陷":"よくある欠陥","在全部样本的缺陷标签中出现次数。":"全サンプルの欠陥タグでの出現回数。",
+"派系构成":"派閥構成","四种担保方式，各有各的必犯之错。":"四つの担保方式、それぞれに必ず起きる誤り。","全部":"すべて","网络":"ネットワーク","软工":"ソフト工学","法律":"法律","连通性":"接続確認"},
+ko:{"预览":"미리보기","检测器":"탐지기","对比":"비교","语料库":"코퍼스","统计":"통계","评测":"평가","批量":"일괄","导出":"내보내기","常识课":"상식 교실","说明":"소개",
+"生成":"생성","换种子":"시드 변경","检测":"탐지","检测当前样本":"현재 샘플 탐지","复制报告":"보고서 복사","清空":"지우기","载入 A22 示例":"A22 불러오기","载入中性文本":"중립 텍스트 불러오기","比较":"비교","交换":"교체","运行评测":"평가 실행","复制当前":"복사","批量检测":"일괄 탐지","跑派系自测（16 条标注片段）":"파벌 테스트 실행",
+"合成样本 · 检测研究":"합성 샘플 · 탐지 연구",
+"单文件 · 无外部依赖 · 数据不出本机（除 GitHub 只读请求）":"단일 파일 · 외부 의존 없음 · 데이터는 기기 내(GitHub 읽기 요청 제외)",
+"发布时间分布":"게시 시점 분포","按日统计，按派系堆叠。三天内出现的高峰，不是舆情，是考核。":"일별·파벌별 누적. 사흘간의 집중은 여론이 아니라 평가 마감이다.",
+"总量 vs 首见量":"총량 vs 최초 발견","节点涨得飞快，首见节点几乎不动——这就是复制的形状。":"노드는 급증, 최초 발견은 거의 그대로 — 이것이 복제의 모양.",
+"常见缺陷":"흔한 결함","在全部样本的缺陷标签中出现次数。":"전체 샘플의 결함 태그 출현 횟수.",
+"派系构成":"파벌 구성","四种担保方式，各有各的必犯之错。":"네 가지 담보 방식, 각각 반드시 나오는 오류.","全部":"전체","网络":"네트워크","软工":"소프트웨어","法律":"법률","连通性":"연결 확인"},
+vi:{"预览":"Xem trước","检测器":"Bộ phát hiện","对比":"So sánh","语料库":"Kho ngữ liệu","统计":"Thống kê","评测":"Đánh giá","批量":"Hàng loạt","导出":"Xuất","常识课":"Kiến thức cơ bản","说明":"Giới thiệu",
+"生成":"Tạo","换种子":"Đổi seed","检测":"Phát hiện","检测当前样本":"Phát hiện mẫu hiện tại","复制报告":"Sao chép báo cáo","清空":"Xóa","载入 A22 示例":"Tải A22","载入中性文本":"Tải văn bản trung tính","比较":"So sánh","交换":"Hoán đổi","运行评测":"Chạy đánh giá","复制当前":"Sao chép","批量检测":"Phát hiện hàng loạt","跑派系自测（16 条标注片段）":"Chạy kiểm tra phái",
+"合成样本 · 检测研究":"Mẫu tổng hợp · nghiên cứu phát hiện",
+"单文件 · 无外部依赖 · 数据不出本机（除 GitHub 只读请求）":"Một tệp · không phụ thuộc ngoài · dữ liệu ở lại máy (trừ truy vấn đọc GitHub)",
+"发布时间分布":"Phân bố thời điểm đăng","按日统计，按派系堆叠。三天内出现的高峰，不是舆情，是考核。":"Đếm theo ngày, xếp theo phái. Cao điểm ba ngày không phải dư luận mà là hạn chấm thi.",
+"总量 vs 首见量":"Tổng vs số lần đầu","节点涨得飞快，首见节点几乎不动——这就是复制的形状。":"Số nút tăng nhanh, số lần đầu gần như đứng yên — đó là hình dạng của sao chép.",
+"常见缺陷":"Lỗi phổ biến","在全部样本的缺陷标签中出现次数。":"Số lần xuất hiện trong nhãn lỗi của toàn bộ mẫu.",
+"派系构成":"Cấu trúc phái","四种担保方式，各有各的必犯之错。":"Bốn cách bảo đảm, mỗi cách có lỗi cố hữu.","全部":"Tất cả","网络":"Mạng","软工":"Phần mềm","法律":"Pháp luật","连通性":"Kết nối"}
 };
-
-/* 常识课筛选 */
-Array.prototype.forEach.call(document.querySelectorAll(".chipbtn"),function(b){
-  b.onclick=function(){
-    Array.prototype.forEach.call(document.querySelectorAll(".chipbtn"),function(x){x.classList.remove("on");});
-    b.classList.add("on"); renderKnow();
-  };
-});
-$("knowSearch").addEventListener("input",renderKnow);
+function applyLang(code){
+  var d=LANGS[code]||{};
+  document.documentElement.lang = code==="zh" ? "zh-CN" : code;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-i18n], .tab, .pane button, .left button"),function(el){
+    if(el.tagName==="SELECT") return;
+    if(el.dataset.zh===undefined) el.dataset.zh=el.textContent.trim();
+    var z=el.dataset.zh, v=(code==="zh")?z:(d[z]||z);
+    if(el.textContent!==v) el.textContent=v;
+  });
+  try{ localStorage.setItem("avlang",code); }catch(e){}
+  var sel=$("langSel"); if(sel) sel.value=code;
+}
+$("langSel").onchange=function(){ applyLang(this.value); };
+try{ var savedLang=localStorage.getItem("avlang"); if(savedLang) applyLang(savedLang); }catch(e){}
 
 /* 快捷键 */
 document.addEventListener("keydown",function(e){
