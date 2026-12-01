@@ -1598,6 +1598,31 @@ function renderTimeline(){
     el.onclick=function(){ showCorpus(el.getAttribute("data-id")); };
   });
 }
+
+var TOK={
+"军队祖本":"military root","战友":"comrade","纪律条令":"discipline code","全社会警示":"public warning","部队纪律残留":"military residue",
+"五源堆叠":"five sources stacked","商业号":"commercial account","歙县公安":"Shexian police","免责声明":"disclaimer","标题示众":"headline shaming",
+"双一流教讯":"university feed","以名定罪":"convicted by name","无忧行":"Wuyouxing app","零法条":"no statutes cited","整句重复":"duplicated sentence",
+"七源同源":"seven same-origin sources","20人警告":"20 students warned","承认合法渠道":"admits lawful channel","性质误判":"misjudged nature","稻草人":"straw man",
+"证据与结论反向":"evidence vs conclusion","跨过三大运营商":"crossing carriers","Chrome禁品":"Chrome banned","48小时跨省复制":"48h cross-province copy",
+"100%保真":"100% fidelity","零校对":"zero proofreading","第二条谱系":"second lineage","科研专线":"research line","改写版":"rewrite",
+"墙=法律":"wall = law","缅甸案":"Myanmar case","因果错置":"causal inversion","5案例":"5 cases","未获立案":"no case filed","同案两结局":"two verdicts one case",
+"无意不免责":"no-fault liability","AI署名":"AI byline","无关法条":"irrelevant statute","终身记录":"lifetime record","与A9逐字相同":"verbatim A9",
+"署名搬运":"byline copied","四源堆叠":"four sources stacked","网名署名":"net-name byline","案例全匿名":"all cases anonymous","技术推论错":"bad inference",
+"邮电部回归":"Ministry of Posts back","千分位已改对":"separator fixed","部队残留":"military residue","同篇内两版本":"two versions in one","病句未改":"bad grammar kept",
+"病句已改":"bad grammar fixed","源头标回":"source restored","五处微变异":"five micro-variants","利益相关方":"stakeholder","客服微信":"support WeChat",
+"三种拼写":"three spellings","同志同学混用":"mixed address","八误区第八副本":"8th copy","立场摇摆":"wobbling stance","内容农场":"content farm",
+"文体降级":"genre decay","4新案例":"4 new cases","新华网客户错字":"Xinhua typo","27条改写":"art.27 rewritten","61条错配":"art.61 mismatched",
+"最准一句":"best sentence","概括式引法条":"summarised statute","四审":"four reviews","运营商专线":"carrier leased line","信用档案":"credit file",
+"可以并处写成并处":"“may fine” made mandatory","零案例":"zero cases","法条全对":"statutes correct","零可证伪":"unfalsifiable","承认技术中性":"tech-neutral admitted",
+"法条准确":"statutes accurate","删案例误区危害":"cases/myths/harms removed","终身后果":"lifetime consequence","体制内":"in-system","同篇矛盾":"self-contradiction"
+};
+function trDef(x){
+  if(!window.__lng || window.__lng==="zh") return x;
+  return String(x).split("/").map(function(t){
+    t=t.trim(); return TOK[t]||t;
+  }).join(" · ");
+}
 function renderCorpusTable(){
   var q=($("cfSearch")?$("cfSearch").value:"").trim().toLowerCase();
   var f=($("cfFilter")?$("cfFilter").value:"");
@@ -1621,7 +1646,7 @@ function showCorpus(id){
   if(!x) return;
   var html='<div class="detailcard"><button class="x" id="detailClose">×</button><b style="font-size:15px">'+x[0]+' · '+esc(x[3])+'</b>'+
     '<div class="note">'+esc(x[2])+' · '+(x[1]||"日期未标")+' · <span style="color:'+(FCOLOR[x[4]]||"#888")+'">'+esc(x[4])+'</span></div>'+
-    '<div class="note">缺陷：'+esc(x[5])+'</div>'+
+    '<div class="note">缺陷：'+esc(trDef(x[5]))+'</div>'+
     '<div class="note">代表句：<code>'+esc(x[6])+'</code></div></div>';
   $("corpusDetail").innerHTML=html;
   var btn=$("detailClose");
