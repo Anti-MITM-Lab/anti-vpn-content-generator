@@ -1364,46 +1364,65 @@ var NORM={}, DKEYS=Object.keys(DICT);
 function _n(x){ return x.replace(/[“”"]/g,'"').replace(/[‘’]/g,"'").replace(/\s+/g," ").trim(); }
 DKEYS.forEach(function(k){ NORM[_n(k)]=DICT[k]; });
 function lookup(t){ var d=DICT2[t]||DICT2[_n(t)]; if(d) return d; return DICT[t] || NORM[_n(t)] || null; }
-function applyLang(code){
-  var li=LANGIDX[code];
-  document.documentElement.lang = code==="zh" ? "zh-CN" : code;
-  var tw=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {acceptNode:function(n){
-    if(!n.nodeValue || !/[\u4e00-\u9fa5]/.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
-    var p=n.parentNode;
-    while(p && p!==document.body){
-      if(p.nodeType===1 && p.hasAttribute("data-noi18n")) return NodeFilter.FILTER_REJECT;
-      if(p.nodeType===1 && /^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(p.tagName) && p.tagName!=="OPTION") return NodeFilter.FILTER_REJECT;
-      p=p.parentNode;
+var _mo=null, _mt=null, _applying=false, _curLang="zh";
+function applyLang(code, force){
+  if(_applying) return;
+  if(!force && code===_curLang && code!=="zh") return;
+  _applying=true;
+  try{
+    _curLang=code;
+    var li=LANGIDX[code];
+    document.documentElement.lang = code==="zh" ? "zh-CN" : code;
+    if(_mo){ _mo.takeRecords(); _mo.disconnect(); }
+    var tw=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {acceptNode:function(n){
+      if(!n.nodeValue || !/[\u4e00-\u9fa5]/.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
+      var p=n.parentNode;
+      while(p && p!==document.body){
+        if(p.nodeType===1 && p.hasAttribute("data-noi18n")) return NodeFilter.FILTER_REJECT;
+        if(p.nodeType===1 && (p.tagName==="SCRIPT"||p.tagName==="STYLE"||p.tagName==="TEXTAREA")) return NodeFilter.FILTER_REJECT;
+        p=p.parentNode;
+      }
+      return NodeFilter.FILTER_ACCEPT;
+    }});
+    var nodes=[]; while(tw.nextNode()) nodes.push(tw.currentNode);
+    for(var k=0;k<nodes.length;k++){
+      var n=nodes[k];
+      if(n.__zh===undefined) n.__zh=n.nodeValue;
+      var raw=n.__zh, t=raw.trim();
+      if(!t) continue;
+      var e=lookup(t);
+      if(!e) continue;
+      var v = (li===undefined) ? t : (e[li]||e[0]);
+      var idx=raw.indexOf(t);
+      n.nodeValue = idx<0 ? raw : raw.slice(0,idx)+v+raw.slice(idx+t.length);
     }
-    return NodeFilter.FILTER_ACCEPT;
-  }});
-  var nodes=[]; while(tw.nextNode()) nodes.push(tw.currentNode);
-  nodes.forEach(function(n){
-    if(n.__zh===undefined) n.__zh=n.nodeValue;
-    var raw=n.__zh, t=raw.trim();
-    if(!t) return;
-    var e=lookup(t);
-    n.nodeValue = (li===undefined||!e) ? raw : raw.replace(t, (e[li]||e[0]));
-  });
-  Array.prototype.forEach.call(document.querySelectorAll("[placeholder],[title],[aria-label]"),function(el){
-    ["placeholder","title","aria-label"].forEach(function(attr){
-      if(!el.hasAttribute(attr)) return;
-      var key="__zh_"+attr;
-      if(el[key]===undefined) el[key]=el.getAttribute(attr);
-      var t=el[key].trim(), e=lookup(t);
-      el.setAttribute(attr, (li===undefined||!e)?el[key]:(e[li]||e[0]));
-    });
-  });
-  window.__lng=code;
-  try{ localStorage.setItem("avlang",code); }catch(e){}
-  var sel=document.getElementById("langSel"); if(sel) sel.value=code;
+    var attrs=document.querySelectorAll("[placeholder],[title],[aria-label]");
+    for(var a=0;a<attrs.length;a++){
+      var el=attrs[a];
+      ["placeholder","title","aria-label"].forEach(function(at){
+        if(!el.hasAttribute(at)) return;
+        var key="__zh_"+at;
+        if(el[key]===undefined) el[key]=el.getAttribute(at);
+        var t=el[key].trim(), e=lookup(t);
+        el.setAttribute(at, (li===undefined||!e)?el[key]:(e[li]||e[0]));
+      });
+    }
+    window.__lng=code;
+    try{ localStorage.setItem("avlang",code); }catch(e){}
+    var sel=document.getElementById("langSel"); if(sel) sel.value=code;
+  } finally {
+    _applying=false;
+    if(_mo){ _mo.observe(document.body,{childList:true,subtree:true}); }
+  }
 }
-var _mt=null;
 try{
-  new MutationObserver(function(){
+  _mo=new MutationObserver(function(){
+    if(_applying) return;
     if(!window.__lng || window.__lng==="zh") return;
-    clearTimeout(_mt); _mt=setTimeout(function(){ applyLang(window.__lng); },60);
-  }).observe(document.body,{childList:true,subtree:true});
+    clearTimeout(_mt);
+    _mt=setTimeout(function(){ if(!_applying) applyLang(window.__lng, true); },80);
+  });
+  _mo.observe(document.body,{childList:true,subtree:true});
 }catch(e){}
 var _ls=document.getElementById("langSel");
 if(_ls) _ls.onchange=function(){ applyLang(this.value); };
