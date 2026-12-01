@@ -1096,55 +1096,210 @@ $("evalFile").onchange=function(){
   r.readAsText(f,"utf-8");
 };
 
-/* 多语言：中文 / English / 日本語 / 한국어 / Tiếng Việt */
-var LANGS={
-en:{"预览":"Preview","检测器":"Detector","对比":"Compare","语料库":"Corpus","统计":"Stats","评测":"Eval","批量":"Batch","导出":"Export","常识课":"Basics","说明":"About",
-"生成":"Generate","换种子":"Reseed","检测":"Detect","检测当前样本":"Detect current","复制报告":"Copy report","清空":"Clear","载入 A22 示例":"Load A22","载入中性文本":"Load neutral","比较":"Compare","交换":"Swap","运行评测":"Run eval","复制当前":"Copy","批量检测":"Batch detect","跑派系自测（16 条标注片段）":"Run faction test",
-"合成样本 · 检测研究":"Synthetic samples · detection research",
-"单文件 · 无外部依赖 · 数据不出本机（除 GitHub 只读请求）":"Single file · no external deps · data stays local (except read-only GitHub calls)",
-"发布时间分布":"Posts over time","按日统计，按派系堆叠。三天内出现的高峰，不是舆情，是考核。":"Daily counts stacked by faction. The three-day spike is not public reaction — it is an assessment deadline.",
-"总量 vs 首见量":"Total vs first-seen","节点涨得飞快，首见节点几乎不动——这就是复制的形状。":"Nodes climb fast; first-seen barely moves — the shape of copying.",
-"常见缺陷":"Common defects","在全部样本的缺陷标签中出现次数。":"Occurrences across defect tags in all samples.",
-"派系构成":"Factions","四种担保方式，各有各的必犯之错。":"Four kinds of backing, each with its own built-in error.","全部":"All","网络":"Network","软工":"Software","法律":"Law","连通性":"Connectivity"},
-ja:{"预览":"プレビュー","检测器":"検出器","对比":"比較","语料库":"コーパス","统计":"統計","评测":"評価","批量":"バッチ","导出":"書き出し","常识课":"基礎講座","说明":"概要",
-"生成":"生成","换种子":"再シード","检测":"検出","检测当前样本":"現在のサンプルを検出","复制报告":"レポートをコピー","清空":"クリア","载入 A22 示例":"A22 を読み込む","载入中性文本":"中立テキストを読み込む","比较":"比較","交换":"入れ替え","运行评测":"評価を実行","复制当前":"コピー","批量检测":"一括検出","跑派系自测（16 条标注片段）":"派閥テストを実行",
-"合成样本 · 检测研究":"合成サンプル・検出研究",
-"单文件 · 无外部依赖 · 数据不出本机（除 GitHub 只读请求）":"単一ファイル・外部依存なし・データは端末内（GitHub の読み取りを除く）",
-"发布时间分布":"投稿時間の分布","按日统计，按派系堆叠。三天内出现的高峰，不是舆情，是考核。":"日別・派閥別の積み上げ。3日間の集中は世論ではなく、評価の締切。",
-"总量 vs 首见量":"総量 vs 初出量","节点涨得飞快，首见节点几乎不动——这就是复制的形状。":"ノードは急増、初出はほぼ横ばい——これがコピーの形。",
-"常见缺陷":"よくある欠陥","在全部样本的缺陷标签中出现次数。":"全サンプルの欠陥タグでの出現回数。",
-"派系构成":"派閥構成","四种担保方式，各有各的必犯之错。":"四つの担保方式、それぞれに必ず起きる誤り。","全部":"すべて","网络":"ネットワーク","软工":"ソフト工学","法律":"法律","连通性":"接続確認"},
-ko:{"预览":"미리보기","检测器":"탐지기","对比":"비교","语料库":"코퍼스","统计":"통계","评测":"평가","批量":"일괄","导出":"내보내기","常识课":"상식 교실","说明":"소개",
-"生成":"생성","换种子":"시드 변경","检测":"탐지","检测当前样本":"현재 샘플 탐지","复制报告":"보고서 복사","清空":"지우기","载入 A22 示例":"A22 불러오기","载入中性文本":"중립 텍스트 불러오기","比较":"비교","交换":"교체","运行评测":"평가 실행","复制当前":"복사","批量检测":"일괄 탐지","跑派系自测（16 条标注片段）":"파벌 테스트 실행",
-"合成样本 · 检测研究":"합성 샘플 · 탐지 연구",
-"单文件 · 无外部依赖 · 数据不出本机（除 GitHub 只读请求）":"단일 파일 · 외부 의존 없음 · 데이터는 기기 내(GitHub 읽기 요청 제외)",
-"发布时间分布":"게시 시점 분포","按日统计，按派系堆叠。三天内出现的高峰，不是舆情，是考核。":"일별·파벌별 누적. 사흘간의 집중은 여론이 아니라 평가 마감이다.",
-"总量 vs 首见量":"총량 vs 최초 발견","节点涨得飞快，首见节点几乎不动——这就是复制的形状。":"노드는 급증, 최초 발견은 거의 그대로 — 이것이 복제의 모양.",
-"常见缺陷":"흔한 결함","在全部样本的缺陷标签中出现次数。":"전체 샘플의 결함 태그 출현 횟수.",
-"派系构成":"파벌 구성","四种担保方式，各有各的必犯之错。":"네 가지 담보 방식, 각각 반드시 나오는 오류.","全部":"전체","网络":"네트워크","软工":"소프트웨어","法律":"법률","连通性":"연결 확인"},
-vi:{"预览":"Xem trước","检测器":"Bộ phát hiện","对比":"So sánh","语料库":"Kho ngữ liệu","统计":"Thống kê","评测":"Đánh giá","批量":"Hàng loạt","导出":"Xuất","常识课":"Kiến thức cơ bản","说明":"Giới thiệu",
-"生成":"Tạo","换种子":"Đổi seed","检测":"Phát hiện","检测当前样本":"Phát hiện mẫu hiện tại","复制报告":"Sao chép báo cáo","清空":"Xóa","载入 A22 示例":"Tải A22","载入中性文本":"Tải văn bản trung tính","比较":"So sánh","交换":"Hoán đổi","运行评测":"Chạy đánh giá","复制当前":"Sao chép","批量检测":"Phát hiện hàng loạt","跑派系自测（16 条标注片段）":"Chạy kiểm tra phái",
-"合成样本 · 检测研究":"Mẫu tổng hợp · nghiên cứu phát hiện",
-"单文件 · 无外部依赖 · 数据不出本机（除 GitHub 只读请求）":"Một tệp · không phụ thuộc ngoài · dữ liệu ở lại máy (trừ truy vấn đọc GitHub)",
-"发布时间分布":"Phân bố thời điểm đăng","按日统计，按派系堆叠。三天内出现的高峰，不是舆情，是考核。":"Đếm theo ngày, xếp theo phái. Cao điểm ba ngày không phải dư luận mà là hạn chấm thi.",
-"总量 vs 首见量":"Tổng vs số lần đầu","节点涨得飞快，首见节点几乎不动——这就是复制的形状。":"Số nút tăng nhanh, số lần đầu gần như đứng yên — đó là hình dạng của sao chép.",
-"常见缺陷":"Lỗi phổ biến","在全部样本的缺陷标签中出现次数。":"Số lần xuất hiện trong nhãn lỗi của toàn bộ mẫu.",
-"派系构成":"Cấu trúc phái","四种担保方式，各有各的必犯之错。":"Bốn cách bảo đảm, mỗi cách có lỗi cố hữu.","全部":"Tất cả","网络":"Mạng","软工":"Phần mềm","法律":"Pháp luật","连通性":"Kết nối"}
+/* 多语言：整页文本节点替换（zh 原文缓存，可反复切换） */
+var DICT={
+"反翻墙通稿 · 语料生成器 / 检测器":["Anti-propaganda corpus · generator / detector","反プロパガンダ通稿・生成／検出","반선전 통고 · 생성기/탐지기","Kho ngữ liệu phản tuyên truyền · tạo/phát hiện"],
+"合成样本 · 检测研究":["Synthetic samples · detection research","合成サンプル・検出研究","합성 샘플 · 탐지 연구","Mẫu tổng hợp · nghiên cứu phát hiện"],
+"生成参数":["Parameters","生成パラメータ","생성 매개변수","Tham số tạo"],
+"变体":["Variant","バリアント","변형","Biến thể"],
+"案例版":["Case-based","事例版","사례판","Bản án lệ"],
+"误区版（零案例）":["Myths only (no cases)","誤解版（事例なし）","오해판(사례 없음)","Bản ngộ nhận (không ca)"],
+"问答版":["Q&A","Q&A 版","문답판","Hỏi đáp"],
+"混合版":["Mixed","混合版","혼합판","Hỗn hợp"],
+"篇幅":["Length","分量","분량","Độ dài"],
+"短 · 600 字":["Short · 600 chars","短・600字","짧게 · 600자","Ngắn · 600 chữ"],
+"中 · 1100 字":["Medium · 1100","中・1100字","중간 · 1100자","Vừa · 1100 chữ"],
+"长 · 1800 字":["Long · 1800","長・1800字","길게 · 1800자","Dài · 1800 chữ"],
+"样本数":["Samples","サンプル数","샘플 수","Số mẫu"],
+"种子":["Seed","シード","시드","Seed"],
+"受众称呼":["Audience address","読者呼称","독자 호칭","Cách gọi độc giả"],
+"师生":["Faculty & students","師生","교직원·학생","Giáo viên & sinh viên"],
+"同志们":["Comrades","同志","동지","Đồng chí"],
+"战友（军队残留）":["Comrades-in-arms (military residue)","戦友（軍隊の残滓）","전우(군대 잔재)","Đồng đội (dấu vết quân đội)"],
+"广大职工":["Staff","職工","직원","Cán bộ công nhân"],
+"同学们":["Students","学生","학생","Sinh viên"],
+"随机":["Random","ランダム","무작위","Ngẫu nhiên"],
+"缺陷注入":["Defect injection","欠陥注入","결함 주입","Chèn lỗi"],
+"旧法条（邮电部）":["Outdated statute (Ministry of Posts)","旧法条（郵電部）","구법조(우전부)","Điều luật cũ (Bộ Bưu điện)"],
+"条号错位（27→29）":["Wrong article (27→29)","条文番号ずれ（27→29）","조문 번호 오류(27→29)","Sai số điều (27→29)"],
+"刑期抬档（285 条）":["Inflated penalty (art.285)","刑期引き上げ（285条）","형량 상향(285조)","Tăng khung hình (Đ.285)"],
+"程序当结论":["Procedure as verdict","手続を結論に","절차를 결론으로","Thủ tục thành kết luận"],
+"整句重复":["Duplicated sentence","文の重複","문장 중복","Lặp câu"],
+"称呼残留":["Leftover address","呼称の残り","호칭 잔재","Sót cách gọi"],
+"品牌乱列":["Brand dumping","ブランド列挙","브랜드 나열","Liệt kê thương hiệu"],
+"正文水印":["Body watermark","本文ウォーターマーク","본문 워터마크","Watermark nội dung"],
+"生成":["Generate","生成","생성","Tạo"],
+"换种子":["Reseed","再シード","시드 변경","Đổi seed"],
+"导出":["Export","書き出し","내보내기","Xuất"],
+"复制当前":["Copy","コピー","복사","Sao chép"],
+"GitHub（只读）":["GitHub (read-only)","GitHub（読み取りのみ）","GitHub(읽기 전용)","GitHub (chỉ đọc)"],
+"Token（可选，仅内存）":["Token (optional, memory only)","Token（任意・メモリのみ）","Token(선택, 메모리만)","Token (tùy chọn, chỉ RAM)"],
+"连通性":["Connectivity","接続確認","연결 확인","Kết nối"],
+"预览":["Preview","プレビュー","미리보기","Xem trước"],
+"检测器":["Detector","検出器","탐지기","Bộ phát hiện"],
+"对比":["Compare","比較","비교","So sánh"],
+"语料库":["Corpus","コーパス","코퍼스","Kho ngữ liệu"],
+"统计":["Stats","統計","통계","Thống kê"],
+"评测":["Eval","評価","평가","Đánh giá"],
+"批量":["Batch","バッチ","일괄","Hàng loạt"],
+"常识课":["Basics","基礎講座","상식 교실","Kiến thức cơ bản"],
+"说明":["About","概要","소개","Giới thiệu"],
+"全部文本为":["All text is","全文は","모든 텍스트는","Toàn bộ văn bản là"],
+"模板合成的虚构样本":["synthetic template output","テンプレート合成の架空サンプル","템플릿 합성 가상 샘플","mẫu hư cấu do mẫu tổng hợp"],
+"，含":[" and contains","。次を含む："," 포함:"," và chứa"],
+"故意注入的错误":["deliberately injected errors","意図的に注入した誤り","의도적으로 주입한 오류","lỗi được cố ý chèn"],
+"，不得作为法律依据，不得冒充真实机构发布。":["; do not use as legal basis, do not impersonate any real institution.","。法的根拠にできず、実在機関の名義での公開も禁止。","; 법적 근거로 쓸 수 없고 실제 기관을 사칭해 게시할 수 없습니다.","; không dùng làm căn cứ pháp lý, không mạo danh cơ quan thật."],
+"点击「生成」开始。":["Click Generate to start.","「生成」を押してください。","'생성'을 누르세요.","Bấm Tạo để bắt đầu."],
+"字数":["Chars","字数","글자 수","Số chữ"],
+"行数":["Lines","行数","줄 수","Số dòng"],
+"段数":["Paragraphs","段落数","문단 수","Số đoạn"],
+"判定阈值":["Threshold","判定しきい値","판정 임계값","Ngưỡng phán định"],
+
+"检测":["Detect","検出","탐지","Phát hiện"],
+"浏览器不能按请求指定代理，请先把系统/浏览器代理设为本地端口。":["Browsers cannot set a per-request proxy. Configure the system/browser proxy to the local port first.","ブラウザはリクエスト単位のプロキシ指定ができません。先に OS／ブラウザのプロキシをローカルポートに設定してください。","브라우저는 요청별 프록시를 지정할 수 없습니다. 먼저 시스템/브라우저 프록시를 로컬 포트로 설정하세요.","Trình duyệt không đặt được proxy theo từng yêu cầu. Hãy cấu hình proxy hệ thống/trình duyệt về cổng cục bộ trước."],
+"23 条特征加权计分，命中处高亮；下方给出":["23 weighted features; hits are highlighted. Below:","23 個の特徴を重み付きで採点し、一致箇所を強調。下に表示：","23개 특징을 가중 채점하고 적중 지점을 강조합니다. 아래:","23 đặc trưng có trọng số, chỗ khớp được tô sáng. Bên dưới:"],
+"模板指纹":["template fingerprint","テンプレート指紋","템플릿 지문","dấu vân tay mẫu"],
+"派系判定":["faction","派閥判定","파벌 판정","phân loại phái"],
+"分段热力":["paragraph heatmap","段落ヒートマップ","문단 히트맵","bản đồ nhiệt theo đoạn"],
+"。可直接把 .txt / .md 文件拖进来。":[". Drag .txt / .md files in directly.",". .txt / .md をそのままドラッグできます。",". .txt / .md 파일을 끌어다 놓으세요.",". Kéo trực tiếp tệp .txt / .md vào."],
+"检测当前样本":["Detect current","現在のサンプルを検出","현재 샘플 탐지","Phát hiện mẫu hiện tại"],
+"复制报告":["Copy report","レポートをコピー","보고서 복사","Sao chép báo cáo"],
+"清空":["Clear","クリア","지우기","Xóa"],
+"载入 A22 示例":["Load A22","A22 を読み込む","A22 불러오기","Tải A22"],
+"载入中性文本":["Load neutral","中立テキストを読み込む","중립 텍스트 불러오기","Tải văn bản trung tính"],
+"最近检测（点击可回看）":["Recent (click to reopen)","最近の検出（クリックで再表示）","최근 탐지(클릭해 다시 보기)","Gần đây (bấm để xem lại)"],
+"文本 A":["Text A","テキスト A","텍스트 A","Văn bản A"],
+"文本 B":["Text B","テキスト B","텍스트 B","Văn bản B"],
+"比较":["Compare","比較","비교","So sánh"],
+"交换":["Swap","入れ替え","교체","Hoán đổi"],
+"谱系（按已知父本推断）":["Lineage (inferred from known parents)","系統（既知の親本から推定）","계보(알려진 부본 추정)","Phả hệ (suy từ bản gốc đã biết)"],
+"全部派系":["All factions","全派閥","모든 파벌","Tất cả phái"],
+"纪律派":["Discipline","規律派","규율파","Phái kỷ luật"],
+"案例派":["Case","事例派","사례파","Phái án lệ"],
+"条文派":["Statute","条文派","조문파","Phái điều luật"],
+"服务派":["Service","サービス派","서비스파","Phái dịch vụ"],
+"数字全部由语料数组实时计算，随新增样本自动更新。":["All figures are computed live from the corpus array and update as samples are added.","数値はすべてコーパス配列からリアルタイムに算出され、サンプル追加で自動更新されます。","모든 수치는 코퍼스 배열에서 실시간 계산되며 샘플이 추가되면 자동 갱신됩니다.","Mọi con số được tính trực tiếp từ mảng ngữ liệu và tự cập nhật khi thêm mẫu."],
+"发布时间分布":["Posts over time","投稿時間の分布","게시 시점 분포","Phân bố thời điểm đăng"],
+"按日统计，按派系堆叠。三天内出现的高峰，不是舆情，是考核。":["Daily counts stacked by faction. The three-day spike is not public reaction — it is an assessment deadline.","日別・派閥別の積み上げ。3日間の集中は世論ではなく、評価の締切。","일별·파벌별 누적. 사흘간의 집중은 여론이 아니라 평가 마감이다.","Đếm theo ngày, xếp theo phái. Cao điểm ba ngày không phải dư luận mà là hạn chấm thi."],
+"总量 vs 首见量":["Total vs first-seen","総量 vs 初出量","총량 vs 최초 발견","Tổng vs số lần đầu"],
+"节点涨得飞快，首见节点几乎不动——这就是复制的形状。":["Nodes climb fast; first-seen barely moves — the shape of copying.","ノードは急増、初出はほぼ横ばい——これがコピーの形。","노드는 급증, 최초 발견은 거의 그대로 — 이것이 복제의 모양.","Số nút tăng nhanh, số lần đầu gần như đứng yên — đó là hình dạng của sao chép."],
+"常见缺陷":["Common defects","よくある欠陥","흔한 결함","Lỗi phổ biến"],
+"在全部样本的缺陷标签中出现次数。":["Occurrences across defect tags in all samples.","全サンプルの欠陥タグでの出現回数。","전체 샘플의 결함 태그 출현 횟수.","Số lần xuất hiện trong nhãn lỗi của toàn bộ mẫu."],
+"派系构成":["Factions","派閥構成","파벌 구성","Cấu trúc phái"],
+"四种担保方式，各有各的必犯之错。":["Four kinds of backing, each with its own built-in error.","四つの担保方式、それぞれに必ず起きる誤り。","네 가지 담보 방식, 각각 반드시 나오는 오류.","Bốn cách bảo đảm, mỗi cách có lỗi cố hữu."],
+"运行评测":["Run eval","評価を実行","평가 실행","Chạy đánh giá"],
+"当前：内置评测集":["Current: built-in set","現在：内蔵評価セット","현재: 내장 평가 세트","Hiện tại: bộ đánh giá tích hợp"],
+"跑派系自测（16 条标注片段）":["Run faction self-test (16 labeled snippets)","派閥テストを実行（16 断片）","파벌 자기검사 실행(16개 라벨)","Chạy kiểm tra phái (16 mẩu gán nhãn)"],
+"尚未运行。":["Not run yet.","未実行。","아직 실행하지 않음.","Chưa chạy."],
+"每批最多 300 条。点击任意行可加载到检测器；列头可排序。":["Up to 300 per batch. Click a row to load it into the detector; click headers to sort.","1 回最大 300 件。行をクリックで検出器に読み込み、見出しで並べ替え。","배치당 최대 300개. 행을 클릭하면 탐지기로 불러오고, 머리글을 누르면 정렬됩니다.","Tối đa 300 mỗi lô. Bấm một dòng để nạp vào bộ phát hiện; bấm tiêu đề để sắp xếp."],
+"原始顺序":["Original order","元の順序","원래 순서","Thứ tự gốc"],
+"分数降序":["Score ↓","スコア降順","점수 내림차순","Điểm giảm dần"],
+"分数升序":["Score ↑","スコア昇順","점수 오름차순","Điểm tăng dần"],
+"批量检测":["Batch detect","一括検出","일괄 탐지","Phát hiện hàng loạt"],
+"先生成一批样本。":["Generate a batch first.","まずサンプルを生成してください。","먼저 샘플을 생성하세요.","Hãy tạo một lô mẫu trước."],
+"尚未生成。":["Nothing generated yet.","まだ生成されていません。","아직 생성되지 않음.","Chưa tạo gì."],
+"每条常识都对应原文里的一句话：先看它怎么说，再看常识怎么判。共":["Each item quotes one line from the corpus: see what it says, then what common sense says. Total","各項目は原文の一文に対応します。まず原文、次に常識で判断。全","각 항목은 원문 한 문장에 대응합니다. 먼저 원문, 다음 상식. 총","Mỗi mục ứng với một câu trong ngữ liệu: xem nó nói gì, rồi đến lẽ thường. Tổng"],
+"小测 · 5 题":["Quiz · 5 questions","小テスト・5問","소测验 · 5문항","Trắc nghiệm · 5 câu"],
+"这是什么":["What is this","これは何か","이것은 무엇인가","Đây là gì"],
+"检测器怎么算":["How the detector scores","検出器の計算方法","탐지기 계산 방식","Bộ phát hiện tính thế nào"],
+"指纹与热力":["Fingerprint & heatmap","指紋とヒートマップ","지문과 히트맵","Vân tay & bản đồ nhiệt"],
+"代理说明":["Proxy notes","プロキシについて","프록시 안내","Về proxy"],
+"浏览器没有“按请求指定代理”的 API。":["Browsers expose no per-request proxy API.","ブラウザに「リクエスト単位のプロキシ指定」API はありません。","브라우저에는 요청별 프록시 API가 없습니다.","Trình duyệt không có API proxy theo từng yêu cầu."],
+"Token 与安全":["Token & safety","Token と安全性","Token과 보안","Token & an toàn"],
+"伦理边界":["Ethical boundaries","倫理的な境界","윤리 경계","Ranh giới đạo đức"],
+"单文件 · 无外部依赖 · 数据不出本机（除 GitHub 只读请求）":["Single file · no external deps · data stays local (except read-only GitHub calls)","単一ファイル・外部依存なし・データは端末内（GitHub の読み取りを除く）","단일 파일 · 외부 의존 없음 · 데이터는 기기 내(GitHub 읽기 제외)","Một tệp · không phụ thuộc ngoài · dữ liệu ở lại máy (trừ đọc GitHub)"],
+"GitHub 仓库 ↗":["GitHub repo ↗","GitHub リポジトリ ↗","GitHub 저장소 ↗","Kho GitHub ↗"],
+"纠错 / 投稿 ↗":["Corrections / submissions ↗","訂正・投稿 ↗","정정/제보 ↗","Sửa lỗi / gửi bài ↗"],
+"全部":["All","すべて","전체","Tất cả"],
+"网络":["Network","ネットワーク","네트워크","Mạng"],
+"软工":["Software","ソフト工学","소프트웨어","Phần mềm"],
+"法律":["Law","法律","법률","Pháp luật"],
+"私立·通稿解析学园":["Academia Textualis Privata","私立・通稿解析学園","사립 · 통고 해석 학원","Học viện Phân tích Thông cáo"],
+
+"左右各粘一篇，比较分数、派系与共有短语。适合“原文 vs 改写”的对照。":["Paste one text on each side; compare score, faction and shared phrases. Good for original vs. rewrite.","左右に一篇ずつ貼り付け、スコア・派閥・共通句を比較。「原文 vs 改写」の対照に。","좌우에 한 편씩 붙여 점수·파벌·공통 구절을 비교합니다. '원문 vs 개작' 대조에 적합.","Dán mỗi bên một bài; so sánh điểm, phái và cụm chung. Phù hợp đối chiếu 'gốc vs viết lại'."],
+"47 篇同源文本的结构化索引（只存元数据与代表句，不存全文）。点圆点或表格行看详情。":["Structured index of same-origin texts (metadata and a representative line only, no full text). Click a dot or row.","同源テキストの構造化索引（メタデータと代表文のみ、全文は保存しません）。点または行をクリック。","동일 계열 텍스트의 구조화 색인(메타데이터와 대표 문장만, 전문 미저장). 점이나 행을 클릭.","Chỉ mục có cấu trúc (chỉ metadata và câu đại diện, không lưu toàn văn). Bấm điểm hoặc dòng."],
+"内置评测集：":["Built-in eval set:","内蔵評価セット：","내장 평가 세트:","Bộ đánh giá tích hợp:"],
+"12 条正例":["12 positives","正例 12 件","양성 12개","12 mẫu dương"],
+"（取自 23 篇语料的原句）＋":["(sentences from the 23-article corpus) +","（23 篇コーパスの原文より）＋","(23편 코퍼스 원문에서) +","(lấy từ ngữ liệu 23 bài) +"],
+"18 条负例":["18 negatives","負例 18 件","음성 18개","18 mẫu âm"],
+"（论文摘要、通知、新闻、技术文档等）。点击运行，扫描阈值并给出 P / R / F1。":["(paper abstracts, notices, news, technical docs). Run to sweep thresholds and get P / R / F1.","（論文要旨・通知・ニュース・技術文書など）。実行でしきい値を走査し P / R / F1 を表示。","(논문 초록, 공지, 뉴스, 기술 문서 등). 실행하면 임계값을 훑어 P / R / F1 표시.","(tóm tắt, thông báo, tin tức, tài liệu kỹ thuật…). Chạy để quét ngưỡng và cho P / R / F1."],
+"批量粘贴检测（多篇之间用":["Bulk paste (separate articles with","一括貼り付け検出（記事間は","일괄 붙여넣기 탐지(글 사이는","Dán hàng loạt (phân cách bằng"],
+"分隔）":["to separate)","で区切る）","로 구분)","để tách)"],
+"导出含":["Export includes","書き出しには","내보내기에는","Xuất gồm"],
+"标注，可直接作训练集。":["labels; usable directly as a training set.","ラベルを含み、そのまま訓練セットに使えます。","라벨 포함, 바로 학습 세트로 사용 가능.","nhãn; dùng trực tiếp làm tập huấn luyện."],
+"条。":[" items."," 件。","개."," mục."],
+"把 23 篇同源文本逆向成一条文本生产函数：十个句式槽、七段结构、六个变量、十案例素材池。每次生成都是一次":["Reverse-engineers 23 same-origin texts into one production function: 10 sentence slots, 7 sections, 6 variables, a 10-case pool. Each generation is a","23 篇の同源テキストを一つの生産関数に逆算：10 の文型スロット、7 段落、6 変数、10 事例プール。生成のたびに","23편 동일 계열 텍스트를 하나의 생산 함수로 역설계: 10개 문형 슬롯, 7단, 6개 변수, 10개 사례 풀. 생성할 때마다","Dịch ngược 23 văn bản cùng nguồn thành một hàm sản xuất: 10 khe câu, 7 phần, 6 biến, 10 ca mẫu. Mỗi lần tạo là một"],
+"模板演示":["template demo","テンプレート実演","템플릿 시연","minh họa mẫu"],
+"——证明这类文本可以在没有任何事实核查的情况下被批量产出。":["— proving such text can be mass-produced with zero fact-checking.","——事実確認ゼロで大量生産できることの証明。","— 사실 확인 없이 대량 생산될 수 있음을 보여줍니다.","— chứng minh loại văn bản này có thể sản xuất hàng loạt mà không cần kiểm chứng."],
+"23 条特征各有权重（4—12 分），命中累加后按下式归一到 100：":["23 features carry weights (4–12). Hits are summed and normalized to 100:","23 の特徴に重み（4—12）。合計を次式で 100 に正規化：","23개 특징에 가중치(4–12). 합산 후 다음 식으로 100 정규화:","23 đặc trưng có trọng số (4–12). Tổng được chuẩn hóa về 100:"],
+"。该映射与文本长度无关，片段与整篇都可比较。默认":[" The mapping is length-independent, so snippets and full texts compare. Default ","。写像は長さに依存せず、断片と全文を比較できます。既定"," 이 매핑은 길이와 무관해 조각과 전문을 비교할 수 있습니다. 기본"," Ánh xạ không phụ thuộc độ dài nên so sánh được đoạn và toàn văn. Mặc định "],
+"高度疑似、":["highly suspicious, ","高疑い、","고의심, ","nghi ngờ cao, "],
+"中度、":["moderate, ","中程度、","중간, ","trung bình, "],
+"低，实际阈值以「评测」页校准结果为准。":["low; actual thresholds follow the Eval calibration.","低。実際のしきい値は「評価」ページの校正に従います。","낮음. 실제 임계값은 '평가' 페이지 보정을 따릅니다.","thấp; ngưỡng thực tế theo hiệu chỉnh ở tab Đánh giá."],
+"指纹：与 12 个已知版本的特征短语比对，给出“最像哪一篇”。热力：把命中权重按段落归集，看“哪一段最可疑”。":["Fingerprint: matches key phrases of known versions and names the closest. Heatmap: aggregates hit weights by paragraph.","指紋：既知バージョンの特徴句と照合し「最も近い一篇」を提示。ヒート：一致重みを段落ごとに集計。","지문: 알려진 버전 특징구와 대조해 '가장 비슷한 편' 제시. 히트맵: 적중 가중치를 문단별 집계.","Vân tay: đối chiếu cụm đặc trưng của bản đã biết, chỉ ra bản gần nhất. Bản đồ nhiệt: gộp trọng số theo đoạn."],
+"只能走系统/浏览器已配置的代理。本页采用系统代理方案，并提供出口 IP 自检。":["Only the system/browser proxy can be used. This page relies on it and offers an egress-IP check.","OS／ブラウザ設定済みのプロキシのみ利用可。本ページはその方式で出口 IP を自己確認します。","시스템/브라우저 프록시만 사용 가능합니다. 이 페이지는 그 방식으로 출구 IP를 자체 점검합니다.","Chỉ dùng proxy đã cấu hình ở hệ thống/trình duyệt. Trang này dùng cách đó và tự kiểm tra IP ra."],
+"只读接口无需 Token。Token 仅存内存，本工具不做任何写操作。":["Read-only APIs need no token. Tokens stay in memory; this tool performs no writes.","読み取り API に Token は不要。Token はメモリのみ、書き込みは一切しません。","읽기 API에는 Token이 필요 없습니다. Token은 메모리에만, 쓰기 작업은 없습니다.","API chỉ đọc không cần token. Token chỉ trong RAM; công cụ không ghi gì."],
+"默认加水印；导出必带":["Watermark on by default; exports always include","既定で透かし入り。書き出しには必ず","기본 워터마크, 내보내기에는 항상","Mặc định có watermark; bản xuất luôn kèm"],
+"；不使用真实机构名；不提供发布接口；不提供规避检测的修改建议。":["; no real institution names; no publishing API; no advice on evading detection.","。実在機関名は使わず、公開 API も、検出回避の助言も提供しません。","; 실제 기관명 미사용, 게시 API 없음, 탐지 회피 조언 없음.","; không dùng tên cơ quan thật; không có API đăng bài; không tư vấn né phát hiện."],
+"生成 ·":["Generate ·","生成 ·","생성 ·","Tạo ·"],
+"与":[" and "," と "," 및 "," và "],
+"ghp_... 可留空":["ghp_... optional","ghp_... 任意","ghp_... 선택","ghp_... tùy chọn"],
+"粘贴待检测文本，或把文件拖进来…":["Paste text to analyze, or drop a file…","解析するテキストを貼り付けるか、ファイルをドロップ…","분석할 텍스트를 붙여넣거나 파일을 끌어다 놓으세요…","Dán văn bản cần phân tích, hoặc kéo tệp vào…"],
+"原文…":["Original…","原文…","원문…","Bản gốc…"],
+"改写…":["Rewrite…","改写…","개작…","Bản viết lại…"],
+"搜索机构 / 标题 / 缺陷…":["Search org / title / defect…","機関・タイトル・欠陥を検索…","기관/제목/결함 검색…","Tìm cơ quan / tiêu đề / lỗi…"],
+"粘贴多篇文章，用 --- 分隔":["Paste multiple articles separated by ---","複数記事を --- で区切って貼り付け","여러 글을 --- 로 구분해 붙여넣기","Dán nhiều bài, phân cách bằng ---"],
+"搜索关键词…":["Search keywords…","キーワード検索…","키워드 검색…","Tìm từ khóa…"],
 };
+var LANGIDX={en:0,ja:1,ko:2,vi:3};
+var NORM={}, DKEYS=Object.keys(DICT);
+function _n(x){ return x.replace(/[“”"]/g,'"').replace(/[‘’]/g,"'").replace(/\s+/g," ").trim(); }
+DKEYS.forEach(function(k){ NORM[_n(k)]=DICT[k]; });
+function lookup(t){ return DICT[t] || NORM[_n(t)] || null; }
 function applyLang(code){
-  var d=LANGS[code]||{};
+  var li=LANGIDX[code];
   document.documentElement.lang = code==="zh" ? "zh-CN" : code;
-  Array.prototype.forEach.call(document.querySelectorAll("[data-i18n], .tab, .pane button, .left button"),function(el){
-    if(el.tagName==="SELECT") return;
-    if(el.dataset.zh===undefined) el.dataset.zh=el.textContent.trim();
-    var z=el.dataset.zh, v=(code==="zh")?z:(d[z]||z);
-    if(el.textContent!==v) el.textContent=v;
+  var tw=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {acceptNode:function(n){
+    if(!n.nodeValue || !/[\u4e00-\u9fa5]/.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
+    var p=n.parentNode;
+    while(p && p!==document.body){
+      if(p.nodeType===1 && p.hasAttribute("data-noi18n")) return NodeFilter.FILTER_REJECT;
+      if(p.nodeType===1 && /^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(p.tagName) && p.tagName!=="OPTION") return NodeFilter.FILTER_REJECT;
+      p=p.parentNode;
+    }
+    return NodeFilter.FILTER_ACCEPT;
+  }});
+  var nodes=[]; while(tw.nextNode()) nodes.push(tw.currentNode);
+  nodes.forEach(function(n){
+    if(n.__zh===undefined) n.__zh=n.nodeValue;
+    var raw=n.__zh, t=raw.trim();
+    if(!t) return;
+    var e=lookup(t);
+    n.nodeValue = (li===undefined||!e) ? raw : raw.replace(t, e[li]);
   });
+  Array.prototype.forEach.call(document.querySelectorAll("[placeholder],[title],[aria-label]"),function(el){
+    ["placeholder","title","aria-label"].forEach(function(attr){
+      if(!el.hasAttribute(attr)) return;
+      var key="__zh_"+attr;
+      if(el[key]===undefined) el[key]=el.getAttribute(attr);
+      var t=el[key].trim(), e=lookup(t);
+      el.setAttribute(attr, (li===undefined||!e)?el[key]:e[li]);
+    });
+  });
+  window.__lng=code;
   try{ localStorage.setItem("avlang",code); }catch(e){}
-  var sel=$("langSel"); if(sel) sel.value=code;
+  var sel=document.getElementById("langSel"); if(sel) sel.value=code;
 }
-$("langSel").onchange=function(){ applyLang(this.value); };
-try{ var savedLang=localStorage.getItem("avlang"); if(savedLang) applyLang(savedLang); }catch(e){}
+var _mt=null;
+try{
+  new MutationObserver(function(){
+    if(!window.__lng || window.__lng==="zh") return;
+    clearTimeout(_mt); _mt=setTimeout(function(){ applyLang(window.__lng); },60);
+  }).observe(document.body,{childList:true,subtree:true});
+}catch(e){}
+var _ls=document.getElementById("langSel");
+if(_ls) _ls.onchange=function(){ applyLang(this.value); };
+try{ var _sv=localStorage.getItem("avlang"); if(_sv && _sv!=="zh") applyLang(_sv); }catch(e){}
 
 /* 快捷键 */
 document.addEventListener("keydown",function(e){
